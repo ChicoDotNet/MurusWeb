@@ -1,5 +1,6 @@
 import { test,expect } from '@playwright/test';
 test('sticky menu returns to the bottom of the hero after link click and scroll back',async({page})=>{
+  await page.route('**/api/config',r=>r.fulfill({json:{leadCaptureEnabled:false,privacyNoticeVersion:''}}));
   await page.goto('/');
   const nav=page.getByRole('navigation',{name:'Principal'});
   const before=await nav.boundingBox();expect(before!.y).toBeGreaterThan(100);

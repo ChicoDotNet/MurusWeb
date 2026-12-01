@@ -25,6 +25,7 @@ if($lce.StatusCode -ne 200){throw 'LCE health preflight failed.'}
 $apps=@(Invoke-AzChecked @('webapp','list','-g',$rg,'-o','json') | ConvertFrom-Json)
 $existing=$apps | Where-Object name -eq $WebApp | Select-Object -First 1
 if($existing -and $existing.serverFarmId -ne $planInfo.id){throw 'Existing Murus app is on another plan.'}
+if($existing -and @($existing.hostNames | Where-Object {$_ -notlike '*.azurewebsites.net'}).Count -gt 0){throw 'Existing app has custom domain; refusing staging provisioning.'}
 Write-Host "Preflight: $($planInfo.location); SKU $($planInfo.sku.name); existing apps $($apps.Count); storage $($storageInfo.name)."
 Write-Host 'Review CPU/memory/capacity of shared plan before applying.'
 if(!$Apply){Write-Host 'READ ONLY. No Azure mutation.';return}
@@ -40,5 +41,10 @@ $roles=@(Invoke-AzChecked @('role','assignment','list','--assignee',$identity.pr
 if(!($roles | Where-Object { $_.scope -eq $scope -and $_.roleDefinitionName -eq 'Storage Table Data Contributor' })){
     Invoke-AzChecked @('role','assignment','create','--assignee-object-id',$identity.principalId,'--assignee-principal-type','ServicePrincipal','--role','Storage Table Data Contributor','--scope',$scope,'-o','none')
 }
-Invoke-AzChecked @('webapp','config','appsettings','set','-g',$rg,'-n',$WebApp,'--settings','Site__AllowIndexing=false','Leads__Enabled=false',"Leads__Storage__TableEndpoint=$($storageInfo.primaryEndpoints.table)",'SCM_DO_BUILD_DURING_DEPLOYMENT=false','-o','none')
+$blobScope="$($storageInfo.id)/blobServices/default/containers/$container"
+$blobRoles=@(Invoke-AzChecked @('role','assignment','list','--assignee',$identity.principalId,'--scope',$blobScope,'-o','json') | ConvertFrom-Json)
+if(!($blobRoles | Where-Object { $_.scope -eq $blobScope -and $_.roleDefinitionName -eq 'Storage Blob Data Reader' })){
+    Invoke-AzChecked @('role','assignment','create','--assignee-object-id',$identity.principalId,'--assignee-principal-type','ServicePrincipal','--role','Storage Blob Data Reader','--scope',$blobScope,'-o','none')
+}
+Invoke-AzChecked @('webapp','config','appsettings','set','-g',$rg,'-n',$WebApp,'--settings','Site__AllowIndexing=false','Leads__Enabled=false',"Media__BlobEndpoint=$($storageInfo.primaryEndpoints.blob)","Leads__Storage__TableEndpoint=$($storageInfo.primaryEndpoints.table)",'SCM_DO_BUILD_DURING_DEPLOYMENT=false','-o','none')
 Write-Host 'Murus staging prepared. Lead capture and indexing remain disabled; no DNS changes. RBAC propagation and deployment still need validation.'

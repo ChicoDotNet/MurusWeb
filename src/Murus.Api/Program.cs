@@ -5,6 +5,7 @@ using Azure.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Murus.Core;
 using Murus.Infrastructure;
+using Murus.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 64 * 1024);
@@ -29,6 +30,7 @@ if (enabled)
     builder.Services.AddSingleton<ILeadStore>(_ => new AzureTableLeadStore(
         new TableClient(new Uri(tableEndpoint!), "MurusLeadSubmissions", new DefaultAzureCredential())));
 }
+MediaEndpoints.Register(builder);
 var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -79,6 +81,7 @@ app.MapPost("/api/leads", async (LeadRequest request, HttpContext context, ILogg
         return Results.Problem(statusCode: 503, title: "No se pudo guardar el contacto. Intenta de nuevo.");
     }
 }).RequireRateLimiting("leads");
+MediaEndpoints.Map(app);
 app.MapFallback(async context =>
 {
     context.Response.StatusCode = 404;

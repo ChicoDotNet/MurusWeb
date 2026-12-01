@@ -3,7 +3,7 @@ param()
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $publish=Join-Path $root 'artifacts/publish'
-if(!(Test-Path (Join-Path $publish 'wwwroot/media'))){throw 'A release package requires verified media; run Build.ps1 without -PreviewWithoutMedia.'}
+if(!(Test-Path (Join-Path $publish 'wwwroot/media')) -and !(Test-Path (Join-Path $publish 'media-public.json'))){throw 'A release package requires verified media or blob allowlist; run Build.ps1 without -PreviewWithoutMedia.'}
 if(!(Test-Path (Join-Path $publish 'Murus.Api.dll'))){throw 'Run Build.ps1 first.'}
 $zip=Join-Path $root 'artifacts/murus-preview.zip'
 if(Test-Path $zip){Remove-Item -LiteralPath $zip}

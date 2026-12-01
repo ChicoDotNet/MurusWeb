@@ -36,12 +36,12 @@ export function App({path}:{path:string}){
     <Navigation home={home} path={p}/>
     <main id="content" tabIndex={-1}>
       {!home&&cover&&<div className="section-cover"><ResponsiveImage block={cover} hero/></div>}
-      {!home&&<h1 className="page-title">{nav.find(n=>n.route===p)?.label??(p==='/privacidad/'?'Aviso de privacidad':'Página no encontrada')}</h1>}
+      {!home&&(p==='/privacidad/'||!meta.known)&&<h1 className="page-title">{p==='/privacidad/'?'Aviso de privacidad':'Página no encontrada'}</h1>}
       {(home||p==='/servicios/')&&<Services home={home}/>}
       {(home||p==='/blog/')&&<About home={home}/>}
-      {(home||p==='/galeria/')&&<Gallery/>}
+      {(home||p==='/galeria/')&&<Gallery home={home}/>}
       {home&&<div className="section gallery-link"><a className="section-link" href="/galeria/">Ver galería completa</a></div>}
-      {(home||p==='/contacto/')&&<Contact/>}
+      {(home||p==='/contacto/')&&<Contact home={home}/>}
       {p==='/privacidad/'&&<section className="section"><p>El aviso definitivo está pendiente de aprobación. La captura de datos está deshabilitada.</p><a href="/contacto/">Volver a contacto</a></section>}
       {!meta.known&&<p className="section"><a href="/">Volver a inicio</a></p>}
     </main><Footer/>

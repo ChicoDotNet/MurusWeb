@@ -15,3 +15,8 @@
 
 /* Keep navigation crawlable and usable on narrow screens without JavaScript. */
 @media(max-width:767px){html:not(.js) .site-nav ul{display:flex}html:not(.js) .menu-toggle{display:none}.site-nav ul.is-open{max-height:65svh;overflow:auto}.hero-title{z-index:2}}
+
+/* Calibrated against original/candidate viewport pairs in QA turno 3. */
+.hero::after,.subheader::after,.section-cover::after{background:rgba(34,34,34,.84)}
+.hero-title{bottom:11%;left:max(1.5rem,calc((100% - 930px)/2))}.wordmark img{width:clamp(170px,17vw,245px)}.subheader .hero-title{display:none}.nav-inner{max-width:930px}.section{padding-inline:1.5rem}.site-nav a[aria-current]{text-decoration:none}.site-nav a[aria-current]:hover,.site-nav a[aria-current]:focus-visible{text-decoration:underline}
+@media(max-width:767px){.hero{height:75svh;min-height:18rem}.hero-title{left:1.5rem;bottom:8%}.wordmark img{width:clamp(150px,38vw,185px)}.section-cover{height:clamp(250px,58vw,420px)}.section{padding-inline:1.5rem}}

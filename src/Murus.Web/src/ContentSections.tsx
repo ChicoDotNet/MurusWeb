@@ -13,8 +13,9 @@ function splitSections(blocks:Block[]){
   return groups;
 }
 export function Services({home=false}:{home?:boolean}){
+  const Heading=home?'h2':'h1';
   const groups=splitSections(sourcePage('/servicios/')?.blocks??[]);
-  return <section id="servicios" className="section"><h2 className="section-label">¿Qué hacemos?</h2>
+  return <section id="servicios" className="section"><Heading className="section-label">¿Qué hacemos?</Heading>
     {groups.some(g=>g.title)?groups.filter(g=>g.title).map(g=><article className="editorial-section" key={g.title}><h3>{g.title}</h3><EditorialBlocks blocks={g.blocks} context={g.title} headingLevel={4}/></article>):<><h3>Diseño arquitectónico</h3><h3>Museografía</h3><h3>Infografía arquitectónica</h3></>}
     {home&&<a className="section-link" href="/servicios/">Ver servicios</a>}
   </section>;
@@ -27,9 +28,10 @@ const team=[
   {name:'Angélica Sánchez',profession:'Lic. Negocios Int.',role:'Administración',image:'2023/09/Angie-2-1686x2048.png'}
 ];
 export function About({home=false}:{home?:boolean}){
+  const Heading=home?'h2':'h1';
   const groups=splitSections(sourcePage('/blog/')?.blocks??[]);
   const intro=groups[0]?.blocks.filter(b=>b.kind==='p').slice(0,2)??[];
-  return <section id="nosotros" className="section"><h2 className="section-label">Nosotros</h2>
+  return <section id="nosotros" className="section"><Heading className="section-label">Nosotros</Heading>
     {intro.length?<EditorialBlocks blocks={intro}/>:<p>MURUS es un estudio fundado en Ciudad de México en el año 2012, especializado en la práctica de proyección arquitectónica.</p>}
     <ul className="team">{team.map(person=>{
       const photo=person.image?sourceMedia('https://murus-studio.com/wp-content/uploads/'+person.image):undefined;
@@ -39,9 +41,10 @@ export function About({home=false}:{home?:boolean}){
     {home&&<a className="section-link" href="/blog/">Conoce al equipo</a>}
   </section>;
 }
-export function Contact(){
+export function Contact({home=false}:{home?:boolean}){
+  const Heading=home?'h2':'h1';
   const blocks=sourcePage('/contacto/')?.blocks??[];
-  return <section id="contacto" className="section"><h2 className="section-label">Contacto</h2>
+  return <section id="contacto" className="section"><Heading className="section-label">Contacto</Heading>
     <div className="contact-methods"><p><a href="tel:+525586612225">+52 55 8661 2225</a></p><p><a href="mailto:proyectos@murus-studio.com">proyectos@murus-studio.com</a></p></div>
     {blocks.filter(b=>b.kind==='p'&&b.text).length>0&&<blockquote>{blocks.filter(b=>b.kind==='p'&&b.text).map((b,i)=><p key={i}>{b.text}</p>)}</blockquote>}
     <ContactForm/>

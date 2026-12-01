@@ -1,3 +1,4 @@
+import { ResponsiveImage } from './ResponsiveImage';
 import { ContactForm } from './ContactForm';
 import { nav, normalizePath, pageMeta, categories, projects, sourcePage, normalizeText, type Block } from './site';
 function Navigation({home}:{home:boolean}) {
@@ -16,10 +17,7 @@ function About() {
   <h3>Proceso creativo</h3><p>Equipo multidisciplinario con experiencia en proyectos residenciales, comerciales, urbanos, hospitalarios y de obra pública.</p>
   <h3>Proceso de diseño</h3><p>Vinculamos las necesidades del cliente con el entorno, la luz natural, los materiales y la tecnología.</p></section>;
 }
-function MediaImage({block}:{block:Block}) {
-  if(!block.local)return null;
-  return <img src={block.local} alt={block.alt||block.heading||''} width={block.width||undefined} height={block.height||undefined} loading="lazy" decoding="async"/>;
-}
+function MediaImage({block}:{block:Block}) { return <ResponsiveImage block={block}/>; }
 function Gallery() {
   const blocks=sourcePage('/galeria/')?.blocks??[];
   let active='';
@@ -44,7 +42,7 @@ export function App({path}:{path:string}) {
   return <div className="site">
     <a className="skip" href="#main">Ir al contenido</a>
     <header id="inicio" className={home?'hero':'subheader'}>
-      {home&&hero&&<img className="hero-image" src={hero.local!} alt="" width={hero.width||undefined} height={hero.height||undefined} fetchPriority="high"/>}
+      {home&&hero&&<ResponsiveImage block={hero} hero/>}
       <div className="hero-title"><a href="/" className="wordmark">MURUS <span>studio</span></a>{home&&<><h1>Diseño y construcción virtual</h1><p>Visualización, construcción y diseño arquitectónico virtual</p></>}</div>
     </header>
     <Navigation home={home}/>

@@ -16,7 +16,7 @@ export function pageMeta(path: string) {
     description:'Estudio de arquitectura en Ciudad de México especializado en diseño arquitectónico, museografía y visualización virtual.',
     path:p, known:(routes as readonly string[]).includes(p) };
 }
-export type Block = {kind:string;heading:string;text?:string;url?:string;local?:string|null;alt?:string;width?:number;height?:number};
+export type Block = {kind:string;heading:string;text?:string;url?:string;local?:string|null;alt?:string;width?:number;height?:number;variants?:{local:string;width:number;height:number}[];originalLocal?:string};
 export type SourcePage = {route:string;blocks:Block[];ids:string[];nav:{text:string;href:string}[]};
 const modules = import.meta.glob<{default:SourcePage[]}>('./generated/source.json',{eager:true});
 export const sourcePages = Object.values(modules)[0]?.default ?? [];

@@ -20,3 +20,5 @@ Run from repo root after visual review and successful build. Explicit subscripti
 ```
 
 Requires operator permissions for Azure resource management and scoped data operations. No automatic deployment in CI. The script currently ships media in wwwroot; private blob originals can be uploaded separately. Blob delivery and telemetry are pending. Staging script rejects apps with custom hostnames or enabled leads/indexing. No infrastructure created during chat.
+
+Tras captura local, ejecutar `npm run assets:seo` antes de `npm run build`. Conservar `artifacts/source/original-media` hasta validar el despliegue. No desplegar todavía el prototipo.

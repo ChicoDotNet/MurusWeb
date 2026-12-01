@@ -4,6 +4,8 @@
 **/dist/
 **/wwwroot/
 artifacts/
+src/Murus.Web/public/media/
+src/Murus.Web/src/generated/source.json
 .env
 .env.*
 !.env.example

@@ -8,3 +8,5 @@
 - Rendimiento: Lighthouse móvil ≥95 y restantes 100 ideal; WCAG 2.2 AA revisión manual + axe sin graves. LCP ≤2.5s, CLS ≤0.1, INP ≤200ms como metas de campo (no confundir Lighthouse con RUM).
 - Antes de DNS: smoke en staging, verificar Azure y LCE sano; backup DNS y rollback al sitio anterior.
 - Evidencia actual: inspección textual del sitio, sin pruebas ejecutadas.
+
+Evidencia turno 3: ver QA-TURNO3.md. Captura y optimización confirmadas por manifiestos; no equivalen a ejecución de tests ni Lighthouse. Comparar candidato con mismas dimensiones 1440x900 y 390x844 y revisar toda la página.

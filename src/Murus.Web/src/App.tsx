@@ -1,48 +1,46 @@
 import { Gallery } from './Gallery';
-import { coverReferences, processReferences } from './asset-reference';
+import { coverReferences, logoReference } from './asset-reference';
 import { ResponsiveImage } from './ResponsiveImage';
-import { ContactForm } from './ContactForm';
+import { Services, About, Contact } from './ContentSections';
 import { nav, normalizePath, pageMeta, sourcePage, sourceMedia } from './site';
-function Navigation({home}:{home:boolean}) {
-  return <nav className="site-nav" aria-label="Principal"><ul>{nav.map(n=><li key={n.id}><a href={home?'#'+n.id:n.route}>{n.label}</a></li>)}</ul></nav>;
+import { useState } from 'react';
+
+function Navigation({home,path}:{home:boolean;path:string}){
+  const [open,setOpen]=useState(false);
+  return <nav className="site-nav" aria-label="Principal"><div className="nav-inner">
+    <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="top-menu" onClick={()=>setOpen(!open)}>☰ Menú</button>
+    <ul id="top-menu" className={open?'is-open':''}>{nav.map(n=><li key={n.id}><a href={home?'#'+n.id:n.route} onClick={()=>setOpen(false)} aria-current={!home&&n.route===path?'page':undefined}>{n.label}</a></li>)}</ul>
+    {home&&<a href="#content" className="scroll-link" aria-label="Desplazarse al contenido">↓</a>}
+  </div></nav>;
 }
-function Services() {
-  return <section id="servicios" className="section"><h2>Servicios</h2><div className="services">
-    <article><h3>1. Diseño arquitectónico</h3><p>Desarrollo del proyecto arquitectónico mediante modelos de construcción virtual.</p><ul><li>Proyecto ejecutivo</li><li>Diseño de interiores</li></ul></article>
-    <article><h3>2. Museografía</h3><p>Diseño de soportes tridimensionales para exposiciones.</p><ul><li>Mobiliario, vitrinas y mamparas</li></ul></article>
-    <article><h3>3. Infografía arquitectónica</h3><p>Perspectivas digitales y recorridos virtuales para comunicar el proyecto y detectar problemas antes de construir.</p></article>
-  </div></section>;
+function Footer(){
+  const philosophy=sourcePage('/')?.blocks.filter(b=>b.kind==='p')??[];
+  const social=sourcePage('/')?.nav.filter(n=>['Facebook','Linkedin','Instagram'].includes(n.text))??[];
+  return <footer className="site-footer"><div><h2>Encuéntranos</h2><address>Plaza Melchor Ocampo 30, Int. 5, Col. Cuauhtémoc, 06500, Ciudad de México.</address><p>Lunes a viernes de 9:00 a 17:00.</p><a href="/privacidad/">Aviso de privacidad</a></div>
+    <div><h2>Filosofía</h2>{philosophy.map((b,i)=><p key={i}>{b.text}</p>)}
+      <ul className="social-links">{social.map(s=><li key={s.href}><a href={s.href} target="_blank" rel="noopener noreferrer">{s.text}</a></li>)}</ul>
+    </div></footer>;
 }
-function About() {
-  const creative=sourceMedia(processReferences.creative), design=sourceMedia(processReferences.design);
-  return <section id="nosotros" className="section"><h2>Nosotros</h2><p>Estudio de arquitectura fundado en Ciudad de México en 2012, con más de 140 proyectos de distintas escalas.</p>
-  <ul className="team">{[['Arturo Zurita','Director Ejecutivo'],['María Sámano','Socia Operativa'],['Jovany Bonilla','Diseñador'],['Jorge Narezo','Planeación Urbana'],['Angélica Sánchez','Administración']].map(([name,role])=><li key={name}><h3>{name}</h3><p>{role}</p></li>)}</ul>
-  <h3>Proceso creativo</h3><p>Equipo multidisciplinario con experiencia en proyectos residenciales, comerciales, urbanos, hospitalarios y de obra pública.</p>
-  {creative&&<ResponsiveImage block={{...creative,alt:'Plano de urbanismo y paisaje'}}/>}
-  <h3>Proceso de diseño</h3><p>Vinculamos las necesidades del cliente con el entorno, la luz natural, los materiales y la tecnología.</p>{design&&<ResponsiveImage block={{...design,alt:'Dibujo del proceso de diseño arquitectónico'}}/>}</section>;
-}
-function Contact() {
-  return <section id="contacto" className="section"><h2>Contacto</h2><p><a href="tel:+525586612225">+52 55 8661 2225</a></p><p><a href="mailto:proyectos@murus-studio.com">proyectos@murus-studio.com</a></p><ContactForm/></section>;
-}
-function Footer() {
-  return <footer className="site-footer"><div><h2>Encuéntranos</h2><address>Plaza Melchor Ocampo 30, Int. 5, Col. Cuauhtémoc, 06500, Ciudad de México.</address><p>Lunes a viernes de 9:00 a 17:00.</p></div><div><h2>Filosofía</h2><p>Soluciones arquitectónicas que relacionan a las personas con su entorno.</p><a href="/privacidad/">Aviso de privacidad</a></div></footer>;
-}
-export function App({path}:{path:string}) {
+export function App({path}:{path:string}){
   const p=normalizePath(path),home=p==='/';
   const meta=pageMeta(p);
-  const hero=(coverReferences[p]?sourceMedia(coverReferences[p]):undefined)??(home?sourcePage('/')?.blocks.find(b=>b.kind==='image'&&b.local):undefined);
+  const background=sourceMedia(coverReferences['/']);
+  const cover=coverReferences[p]?sourceMedia(coverReferences[p]):undefined;
+  const logo=sourceMedia(logoReference);
   return <div className="site">
-    <a className="skip" href="#main">Ir al contenido</a>
+    <a className="skip" href="#content">Ir al contenido</a>
     <header id="inicio" className={home?'hero':'subheader'}>
-      {hero&&<ResponsiveImage block={hero} hero/>}
-      <div className="hero-title"><a href="/" className="wordmark">MURUS <span>studio</span></a>{home&&<><h1>Diseño y construcción virtual</h1><p>Visualización, construcción y diseño arquitectónico virtual</p></>}</div>
+      {background&&<ResponsiveImage block={background} hero/>}
+      <div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}}/>:<>MURUS <span>studio</span></>}</a>{home&&<h1 className="visually-hidden">Murus Studio — Visualización, diseño y construcción virtual</h1>}</div>
     </header>
-    <Navigation home={home}/>
-    <main id="main" tabIndex={-1}>
+    <Navigation home={home} path={p}/>
+    <main id="content" tabIndex={-1}>
+      {!home&&cover&&<div className="section-cover"><ResponsiveImage block={cover} hero/></div>}
       {!home&&<h1 className="page-title">{nav.find(n=>n.route===p)?.label??(p==='/privacidad/'?'Aviso de privacidad':'Página no encontrada')}</h1>}
-      {(home||p==='/servicios/')&&<Services/>}
-      {(home||p==='/blog/')&&<About/>}
+      {(home||p==='/servicios/')&&<Services home={home}/>}
+      {(home||p==='/blog/')&&<About home={home}/>}
       {(home||p==='/galeria/')&&<Gallery/>}
+      {home&&<div className="section gallery-link"><a className="section-link" href="/galeria/">Ver galería completa</a></div>}
       {(home||p==='/contacto/')&&<Contact/>}
       {p==='/privacidad/'&&<section className="section"><p>El aviso definitivo está pendiente de aprobación. La captura de datos está deshabilitada.</p><a href="/contacto/">Volver a contacto</a></section>}
       {!meta.known&&<p className="section"><a href="/">Volver a inicio</a></p>}

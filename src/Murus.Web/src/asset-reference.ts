@@ -12,3 +12,5 @@ export const processReferences={
   creative:root+'2023/01/Urbanismo.jpg',
   design:root+'2023/01/112-1-2048x1525.png'
 };
+
+export const logoReference=root+'2022/09/cropped-Frontal-Tarjetas-MURUS-st.png';

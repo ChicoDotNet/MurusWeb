@@ -1,0 +1,7 @@
+# Leads (I09/I10/I11)
+
+POST /api/leads JSON: requestId (UUID reused for retry), name, email, phone, message, privacyAccepted, privacyNoticeVersion, website (honeypot), optional utmSource/Medium/Campaign. Server validates all fields and consent version, limits request body to 64 KiB, rate limit five per minute per connection IP. App Service reverse proxy behavior must be validated before production; do not trust arbitrary X-Forwarded-For. Server adds Brand MURUS, Source Website, Status New, CreatedAtUtc. Table MurusLeadSubmissions, partition MURUS, row UUID. Atomic AddEntity; 409 from Storage triggers comparison of fields: identical retry returns 200, changed payload 409. No public list/read API. PII excluded from telemetry/logs; only storage status logged.
+
+GET /api/config signals enabled/version. Default disabled; POST 503, no fake success, no in-memory fallback. To enable: provision table, assign Table Data Contributor scoped to table and app identity, approve and publish legal notice, set Leads__Enabled=true, Leads__PrivacyNoticeVersion=<approved version>, Storage__TableEndpoint=https://lcemuruscommonst.table.core.windows.net. Test with synthetic data only; do not store real contacts in Git. No real Azure changes yet. Review retention, access/deletion procedure, notice contact/legal identity and consent before enabling.
+
+Unit tests written but not run. Integration tests with fake store, browser validation, Azure permission smoke and telemetry still pending. Verify rate-limit behavior across instances and proxies; add abuse controls if needed.

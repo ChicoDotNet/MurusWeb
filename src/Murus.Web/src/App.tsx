@@ -1,3 +1,4 @@
+import { ContactForm } from './ContactForm';
 import { nav, normalizePath, pageMeta, categories, projects, sourcePage, normalizeText, type Block } from './site';
 function Navigation({home}:{home:boolean}) {
   return <nav className="site-nav" aria-label="Principal"><ul>{nav.map(n=><li key={n.id}><a href={home?'#'+n.id:n.route}>{n.label}</a></li>)}</ul></nav>;
@@ -31,7 +32,7 @@ function Gallery() {
   return <section id="galeria" className="section"><h2>Galería</h2><p>Nuestros proyectos</p>{categories.map(c=><article className="gallery-category" key={c}><h3>{c}</h3>{projects[c]?.length?<ul>{projects[c].map(p=><li key={p}>{p}</li>)}</ul>:null}<div className="gallery-grid">{groups[c]?.map((b,i)=><MediaImage key={b.local+'-'+i} block={b}/>)}</div></article>)}</section>;
 }
 function Contact() {
-  return <section id="contacto" className="section"><h2>Contacto</h2><p><a href="tel:+525586612225">+52 55 8661 2225</a></p><p><a href="mailto:proyectos@murus-studio.com">proyectos@murus-studio.com</a></p></section>;
+  return <section id="contacto" className="section"><h2>Contacto</h2><p><a href="tel:+525586612225">+52 55 8661 2225</a></p><p><a href="mailto:proyectos@murus-studio.com">proyectos@murus-studio.com</a></p><ContactForm/></section>;
 }
 function Footer() {
   return <footer className="site-footer"><div><h2>Encuéntranos</h2><address>Plaza Melchor Ocampo 30, Int. 5, Col. Cuauhtémoc, 06500, Ciudad de México.</address><p>Lunes a viernes de 9:00 a 17:00.</p></div><div><h2>Filosofía</h2><p>Soluciones arquitectónicas que relacionan a las personas con su entorno.</p><a href="/privacidad/">Aviso de privacidad</a></div></footer>;

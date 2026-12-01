@@ -12,9 +12,9 @@ P pendiente; E en curso (código parcial o pruebas pendientes); V verificada.
 | I06 | Servicios, Nosotros, procesos | E: resumen inicial, falta paridad |
 | I07 | Galería categorías/proyectos | E: estructura, captura pendiente |
 | I08 | Galería completa, contacto, footer, responsive | E: estructura, falta paridad |
-| I09 | API leads, dominio y pruebas | P |
-| I10 | Formulario, seguridad, validación, privacidad | P |
-| I11 | Blob/Table/telemetría Azure | P |
+| I09 | API leads, dominio y pruebas | E: implementación y unit tests, sin ejecutar |
+| I10 | Formulario, seguridad, validación, privacidad | E: formulario y protecciones, aviso no aprobado |
+| I11 | Blob/Table/telemetría Azure | E: Table store escrito; RBAC, blob delivery, telemetría pendientes |
 | I12 | Staging en Azure | P |
 | I13 | Rendimiento multimedia | P |
 | I14 | SEO, HTML estático, datos estructurados, rastreo IA | E: prerender básico, falta verificación |

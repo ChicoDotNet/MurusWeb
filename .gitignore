@@ -2,8 +2,11 @@
 **/obj/
 **/node_modules/
 **/dist/
+**/dist-ssr/
 **/wwwroot/
 artifacts/
+playwright-report/
+test-results/
 src/Murus.Web/public/media/
 src/Murus.Web/src/generated/source.json
 .env

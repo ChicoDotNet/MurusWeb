@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/wwwroot/
+artifacts/
+.env
+.env.*
+!.env.example
+*.user
+.vs/

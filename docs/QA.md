@@ -1,0 +1,10 @@
+# Criterios de aceptación y evidencia
+
+- Baseline antes de DNS: capturas desktop/móvil, Lighthouse JSON/HTML de / y páginas principales con navegador y condiciones equivalentes; guardar artefactos fuera de Git si contienen binarios o PII.
+- Comparar aspecto, fuentes, color, posición, contenido, navegación y galería de todas las categorías. Sin recursos faltantes ni enlaces internos rotos. Revisar videos y redes sociales.
+- Menú: scroll abajo/arriba, clic en Galería seguido de scroll al inicio sin clic en Inicio, acceso directo hash, atrás/adelante, móvil, teclado.
+- Leads: válido persiste exactamente una vez, inválido 400, sin aviso rechazado, deshabilitado 503, rate limit 429, fallo de Table no reporta éxito. Sin PII en logs. Probar con datos sintéticos.
+- SEO: contenido íntegro sin JS, canonical específico por ruta, sitemap, robots, status 404, links internos crawlables. Preproducción no indexable. No bloquear recursos requeridos.
+- Rendimiento: Lighthouse móvil ≥95 y restantes 100 ideal; WCAG 2.2 AA revisión manual + axe sin graves. LCP ≤2.5s, CLS ≤0.1, INP ≤200ms como metas de campo (no confundir Lighthouse con RUM).
+- Antes de DNS: smoke en staging, verificar Azure y LCE sano; backup DNS y rollback al sitio anterior.
+- Evidencia actual: inspección textual del sitio, sin pruebas ejecutadas.

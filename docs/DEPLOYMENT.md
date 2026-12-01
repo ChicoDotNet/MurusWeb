@@ -22,3 +22,7 @@ Run from repo root after visual review and successful build. Explicit subscripti
 Requires operator permissions for Azure resource management and scoped data operations. No automatic deployment in CI. The script currently ships media in wwwroot; private blob originals can be uploaded separately. Blob delivery and telemetry are pending. Staging script rejects apps with custom hostnames or enabled leads/indexing. No infrastructure created during chat.
 
 Tras captura local, ejecutar `npm run assets:seo` antes de `npm run build`. Conservar `artifacts/source/original-media` hasta validar el despliegue. No desplegar todavía el prototipo.
+
+## QA acumulativo (turno 3)
+
+Después del pull ejecutar npm install y ./scripts/Run-QA.ps1 (PowerShell 7; navegador Chromium de Playwright instalado). Se genera artifacts/murus-qa-turno3.zip incluso si fallan pruebas. Opción -SkipDotNet sólo para equipo sin SDK; no acredita backend. Build.ps1 requiere assets:check exitoso para paquete real; -PreviewWithoutMedia explícito sólo para diagnóstico local, no publicar. Package.ps1 bloquea paquete sin medios. No subir artefactos ni datos de leads a Git. Actualizar lockfile desde el equipo del usuario.

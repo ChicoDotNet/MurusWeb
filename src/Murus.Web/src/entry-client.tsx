@@ -2,6 +2,7 @@ import '@fontsource-variable/libre-franklin';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+document.documentElement.classList.add('js');
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element missing');
 const app = <App path={window.location.pathname}/>;

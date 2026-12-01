@@ -13,7 +13,7 @@ export function pageMeta(path: string) {
   const p = normalizePath(path);
   const label = nav.find(n=>n.route===p)?.label ?? (p==='/privacidad/'?'Privacidad':'Página no encontrada');
   return { title: p==='/'?'Murus Studio | Diseño y construcción virtual':label+' | Murus Studio',
-    description:'Estudio de arquitectura en Ciudad de México especializado en diseño arquitectónico, museografía y visualización virtual.',
+    description:({ '/':'Murus Studio, estudio de arquitectura en Ciudad de México: visualización, diseño y construcción virtual.','/servicios/':'Diseño arquitectónico, museografía, perspectivas digitales y recorridos virtuales de Murus Studio.','/blog/':'Conoce al equipo, el proceso creativo y el proceso de diseño arquitectónico de Murus Studio.','/galeria/':'Proyectos de arquitectura, obra pública, salud, interiorismo, vivienda, museografía, urbanismo y visualización arquitectónica.','/contacto/':'Contacta con Murus Studio para conversar sobre tu proyecto de arquitectura y diseño virtual.' } as Record<string,string>)[p]??'Murus Studio — arquitectura y diseño virtual.',
     path:p, known:(routes as readonly string[]).includes(p) };
 }
 export type Block = {kind:string;heading:string;text?:string;url?:string;local?:string|null;alt?:string;width?:number;height?:number;variants?:{local:string;width:number;height:number}[];originalName?:string};

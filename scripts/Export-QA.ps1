@@ -17,6 +17,10 @@ try{
         $file=Join-Path $root "src/Murus.Web/src/generated/$name"
         if(Test-Path $file){Copy-Item -LiteralPath $file -Destination $temp}
     }
+    foreach($folder in @('candidate','qa-logs')){
+        $evidence=Join-Path $root "artifacts/$folder"
+        if(Test-Path $evidence){Copy-Item -LiteralPath $evidence -Destination $temp -Recurse}
+    }
     $lock=Join-Path $root 'package-lock.json'
     if(Test-Path $lock){Copy-Item -LiteralPath $lock -Destination $temp}
     # Inspect public-page data before sharing; never include Azure credentials or contact submissions.

@@ -16,3 +16,22 @@ test('main content exists even with JavaScript disabled',async({browser})=>{
   await expect(page.getByText('Hospital Dalinde')).toBeVisible();
   await context.close();
 });
+
+test('mobile menu remains usable and closes after choosing a section',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const menu=page.getByRole('button',{name:'Menú'});
+  await expect(menu).toBeVisible();
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded','true');
+  await page.getByRole('navigation',{name:'Principal'}).getByRole('link',{name:'Galería'}).click();
+  await expect(menu).toHaveAttribute('aria-expanded','false');
+  await expect.poll(async()=>Math.abs((await menu.boundingBox())!.y)).toBeLessThan(4);
+});
+test('mobile navigation works without JavaScript',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const page=await context.newPage();
+  await page.goto('http://127.0.0.1:4173/servicios/');
+  await expect(page.getByRole('navigation',{name:'Principal'}).getByRole('link',{name:'Contacto'})).toBeVisible();
+  await context.close();
+});

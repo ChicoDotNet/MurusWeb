@@ -15,3 +15,5 @@ Las variantes tienen hash de los bytes reales; todos los originales están prese
 ### Referencias comprobadas y upload
 
 Los cinco encabezados se mapearon por URL pública original comprobada (asset-reference.ts), igual que las imágenes de procesos. El optimizador escribe media-map.json para resolver URLs sólo localmente. La galería agrupa imágenes y texto según categorías y proyectos encontrados en source.json. No se afirma que el extractor haya cubierto todos los elementos: revisar capturas y manifest. Upload-Assets.ps1 ahora valida SHA-256, sube únicamente archivos listados en optimized-manifest a public/, con -IncludeOriginals los originales privados van a originals/. No ejecutar Azure todavía.
+
+`npm run assets:check` verifica hashes, rutas y variantes contra el manifiesto, reporta medios públicos no listados y fallas de captura. No borra archivos desconocidos. Los nombres curados de las portadas/procesos prevalecen sobre nombres de cámara o WhatsApp. Revisar cualquier error antes de empaquetar.

@@ -13,7 +13,8 @@
     "capture": "node scripts/capture-source.mjs",
     "e2e": "playwright test",
     "preview": "vite preview --config src/Murus.Web/vite.config.ts --host 127.0.0.1",
-    "assets:seo": "node scripts/optimize-assets.mjs"
+    "assets:seo": "node scripts/optimize-assets.mjs",
+    "assets:check": "node scripts/verify-assets.mjs"
   },
   "dependencies": {
     "react": "19.1.1",

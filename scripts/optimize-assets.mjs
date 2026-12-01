@@ -19,6 +19,8 @@ for (const page of source) for (const block of page.blocks ?? []) if (block.url)
   const list=contexts.get(block.url)??[];
   list.push({route:page.route,heading:block.heading,alt:block.alt}); contexts.set(block.url,list);
 }
+let previous=null;
+try { previous=JSON.parse(await readFile(path.join(sourceDir,'optimized-manifest.json'),'utf8')); } catch(e) { if(e.code!=='ENOENT')throw e; }
 const sorted=[...manifest.assets].sort((a,b)=>a.url.localeCompare(b.url));
 const byContent=new Map(), byUrl=new Map(), failures=[], entries=[], backups=new Map();
 const publicFiles=new Set(), review=[];
@@ -48,7 +50,7 @@ for(const asset of sorted){
     if(!entry){
       // Prefer an actual original label or captured alt/heading from any identical image URL.
       const aliases=sorted.filter(a=>a.sha256===asset.sha256&&path.extname(mediaFile(a.local))===path.extname(mediaFile(asset.local)));
-      const preferred=aliases.find(a=>contexts.has(a.url))??asset;
+      const preferred=aliases.find(a=>descriptiveStem(a).startsWith('murus-studio-')&&descriptiveStem(a)!=='murus-studio-recurso')??aliases.find(a=>contexts.has(a.url))??asset;
       const ctx=aliases.flatMap(a=>contexts.get(a.url)??[]);
       const stem=descriptiveStem(preferred,ctx);
       const ext=path.extname(mediaFile(asset.local));
@@ -98,7 +100,7 @@ const next=source.map(page=>({...page,blocks:(page.blocks??[]).map(block=>{
   if(!e)return block;
   return {...block,local:e.display.local,width:e.display.width??block.width,height:e.display.height??block.height,
     variants:e.variants.map(v=>({local:v.local,width:v.width,height:v.height})),
-    originalLocal:e.original.local};
+    originalName:mediaFile(e.original.local)};
 })}));
 const report={generatedAt:new Date().toISOString(),sourceAssetCount:sorted.length,uniqueOriginals:byContent.size,
   originalBytes:[...byContent.values()].reduce((s,e)=>s+e.original.bytes,0),
@@ -120,6 +122,17 @@ for(const [filename,b] of backups){
   try{
     if(sha256(await readFile(b.from))!==b.digest)throw Error('Refusing to remove modified original: '+filename);
     await unlink(b.from);
+  }catch(e){if(e.code!=='ENOENT')throw e;}
+}
+// Prune stale files produced by a prior run, only if still byte-identical and unreferenced.
+const oldManaged=new Map();
+for(const entry of previous?.assets??[])for(const v of [entry.display,...(entry.variants??[])])if(v?.local)oldManaged.set(mediaFile(v.local),v.sha256);
+for(const [filename,digest] of oldManaged){
+  if(publicFiles.has(filename))continue;
+  const file=path.join(publicDir,filename);
+  try{
+    if(sha256(await readFile(file))!==digest){console.warn('Preserving modified prior file:',filename);continue;}
+    await unlink(file);
   }catch(e){if(e.code!=='ENOENT')throw e;}
 }
 console.log(JSON.stringify({originals:report.uniqueOriginals,publicFiles:report.publicFiles.length,originalBytes:report.originalBytes,displayBytes:report.displayBytes,altReview:review.length,captureFailures:report.captureFailures.length},null,2));

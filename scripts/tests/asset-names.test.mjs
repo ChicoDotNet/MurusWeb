@@ -21,3 +21,8 @@ test('paths cannot escape media directory',()=>{
   for(const name of ['../a.jpg','/media/../a.jpg','/media/a/b.jpg','/media/a%2Fb.jpg'])assert.throws(()=>mediaFile(name));
   assert.equal(mediaFile('/media/murus-studio-123.jpg'),'murus-studio-123.jpg');
 });
+
+test('known source cover receives a meaningful label independent of WordPress filename',()=>{
+  assert.equal(descriptiveStem({url:'https://murus-studio.com/wp-content/uploads/2023/09/cropped-T-11-1.jpg'}),'murus-studio-portada-interiorismo');
+  assert.equal(descriptiveStem({url:'https://murus-studio.com/wp-content/uploads/Imagen-de-WhatsApp-2023-01-18.jpg'},[{heading:'Proceso creativo'}]),'proceso-creativo');
+});

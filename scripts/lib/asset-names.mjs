@@ -13,11 +13,23 @@ export function originalStem(url) {
   return slug(name.replace(/\.[^.]+$/,'').replace(/-\d+x\d+$/i,'').replace(/-scaled$/i,''));
 }
 export function informative(value) {
-  if (!value || /^[\da-f-]{20,}$/.test(value)) return false;
+  if (!value || /^[\da-f-]{20,}$/.test(value) || /^(?:imagen-de-whatsapp|whatsapp-image|img-|dsc-|dji-|pxl-|cropped-t-)/i.test(value)) return false;
   return !/^(?:img|dsc|dji|pxl|screenshot|image|imagen|foto|render|captura|photo|whatsapp-image|untitled|sin-titulo|picture|picture[0-9]+|p)[-\d]*$/i.test(value)
     && /[a-z]{3}/.test(value);
 }
+// Verified public-page context for otherwise ambiguous source names.
+const sourceLabels = new Map([
+  ['/wp-content/uploads/2023/09/cropped-T-11-1.jpg','murus-studio-portada-interiorismo'],
+  ['/wp-content/uploads/2023/01/IMG_20220914_202603-2000x1200.jpg','murus-studio-servicios-arquitectura'],
+  ['/wp-content/uploads/2023/09/Casa-TK-Mod.jpg','murus-studio-nosotros-casa-tk'],
+  ['/wp-content/uploads/2023/09/Para-insta-3-1920x1200.jpg','murus-studio-galeria-interiorismo'],
+  ['/wp-content/uploads/2022/09/Memorial-toma-desde-abajo-2-2-scaled.jpg','murus-studio-contacto-memorial'],
+  ['/wp-content/uploads/2023/01/Urbanismo.jpg','murus-studio-proceso-creativo-urbanismo'],
+  ['/wp-content/uploads/2023/01/112-1-2048x1525.png','murus-studio-proceso-diseno']
+]);
 export function descriptiveStem(asset, contexts = []) {
+  const curated=sourceLabels.get(new URL(asset.url).pathname);
+  if(curated)return curated;
   const original = originalStem(asset.url);
   const alt = contexts.map(c=>slug(c.alt)).find(informative);
   const heading = contexts.map(c=>slug(c.heading)).find(informative);

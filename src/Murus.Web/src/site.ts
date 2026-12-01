@@ -32,3 +32,13 @@ export const projects: Record<string,string[]> = {
   'Urbanismo y Bioclimática':['Jardín Botánico','Parque Ecoturístico']
 };
 export const normalizeText = (text:string) => text.normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
+
+const mediaModules=import.meta.glob<{default:Record<string,Block>}>('./generated/media-map.json',{eager:true});
+const mediaMap=Object.values(mediaModules)[0]?.default??{};
+export function sourceMedia(url:string):Block|undefined {
+  const block=mediaMap[url];
+  if(block)return block;
+  const target=new URL(url).pathname;
+  return Object.entries(mediaMap).find(([key])=>new URL(key).pathname===target)?.[1]
+    ??sourcePages.flatMap(p=>p.blocks).find(b=>b.url===url&&b.local);
+}

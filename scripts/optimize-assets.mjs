@@ -111,6 +111,8 @@ async function atomicJson(file,value) {
 }
 await atomicJson(path.join(sourceDir,'optimized-manifest.json'),report);
 await atomicJson(sourcePath,next);
+const mediaMap=Object.fromEntries(entries.map(e=>[e.url,{kind:'image',heading:'',url:e.url,local:e.display.local,width:e.display.width,height:e.display.height,variants:e.variants.map(v=>({local:v.local,width:v.width,height:v.height}))}]));
+await atomicJson(path.join(path.dirname(sourcePath),'media-map.json'),mediaMap);
 // Originals have been checksum-verified and archived. Remove only old manifest-listed names
 // after the new mapping exists, leaving untracked/unrecognized user files untouched.
 for(const [filename,b] of backups){

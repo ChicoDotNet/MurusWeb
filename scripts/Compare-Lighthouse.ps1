@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root 'artifacts/lighthouse'
 New-Item -ItemType Directory -Force $out | Out-Null
-Push-Location (Join-Path $root 'src/Murus.Web')
+Push-Location $root
 try {
     foreach ($route in @('/','/servicios/','/blog/','/galeria/','/contacto/')) {
         $name = if ($route -eq '/') { 'home' } else { $route.Trim('/') }

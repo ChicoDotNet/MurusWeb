@@ -1,6 +1,8 @@
+import { Gallery } from './Gallery';
+import { coverReferences, processReferences } from './asset-reference';
 import { ResponsiveImage } from './ResponsiveImage';
 import { ContactForm } from './ContactForm';
-import { nav, normalizePath, pageMeta, categories, projects, sourcePage, normalizeText, type Block } from './site';
+import { nav, normalizePath, pageMeta, sourcePage, sourceMedia } from './site';
 function Navigation({home}:{home:boolean}) {
   return <nav className="site-nav" aria-label="Principal"><ul>{nav.map(n=><li key={n.id}><a href={home?'#'+n.id:n.route}>{n.label}</a></li>)}</ul></nav>;
 }
@@ -12,22 +14,12 @@ function Services() {
   </div></section>;
 }
 function About() {
+  const creative=sourceMedia(processReferences.creative), design=sourceMedia(processReferences.design);
   return <section id="nosotros" className="section"><h2>Nosotros</h2><p>Estudio de arquitectura fundado en Ciudad de México en 2012, con más de 140 proyectos de distintas escalas.</p>
   <ul className="team">{[['Arturo Zurita','Director Ejecutivo'],['María Sámano','Socia Operativa'],['Jovany Bonilla','Diseñador'],['Jorge Narezo','Planeación Urbana'],['Angélica Sánchez','Administración']].map(([name,role])=><li key={name}><h3>{name}</h3><p>{role}</p></li>)}</ul>
   <h3>Proceso creativo</h3><p>Equipo multidisciplinario con experiencia en proyectos residenciales, comerciales, urbanos, hospitalarios y de obra pública.</p>
-  <h3>Proceso de diseño</h3><p>Vinculamos las necesidades del cliente con el entorno, la luz natural, los materiales y la tecnología.</p></section>;
-}
-function MediaImage({block}:{block:Block}) { return <ResponsiveImage block={block}/>; }
-function Gallery() {
-  const blocks=sourcePage('/galeria/')?.blocks??[];
-  let active='';
-  const groups:Record<string,Block[]>={};
-  for(const b of blocks){
-    const match=categories.find(c=>normalizeText(c)===normalizeText(b.heading||''));
-    if(match)active=match;
-    if(active&&b.kind==='image'&&b.local)(groups[active]??=[]).push(b);
-  }
-  return <section id="galeria" className="section"><h2>Galería</h2><p>Nuestros proyectos</p>{categories.map(c=><article className="gallery-category" key={c}><h3>{c}</h3>{projects[c]?.length?<ul>{projects[c].map(p=><li key={p}>{p}</li>)}</ul>:null}<div className="gallery-grid">{groups[c]?.map((b,i)=><MediaImage key={b.local+'-'+i} block={b}/>)}</div></article>)}</section>;
+  {creative&&<ResponsiveImage block={{...creative,alt:'Plano de urbanismo y paisaje'}}/>}
+  <h3>Proceso de diseño</h3><p>Vinculamos las necesidades del cliente con el entorno, la luz natural, los materiales y la tecnología.</p>{design&&<ResponsiveImage block={{...design,alt:'Dibujo del proceso de diseño arquitectónico'}}/>}</section>;
 }
 function Contact() {
   return <section id="contacto" className="section"><h2>Contacto</h2><p><a href="tel:+525586612225">+52 55 8661 2225</a></p><p><a href="mailto:proyectos@murus-studio.com">proyectos@murus-studio.com</a></p><ContactForm/></section>;
@@ -38,11 +30,11 @@ function Footer() {
 export function App({path}:{path:string}) {
   const p=normalizePath(path),home=p==='/';
   const meta=pageMeta(p);
-  const hero=sourcePage('/')?.blocks.find(b=>b.kind==='image'&&b.local);
+  const hero=(coverReferences[p]?sourceMedia(coverReferences[p]):undefined)??(home?sourcePage('/')?.blocks.find(b=>b.kind==='image'&&b.local):undefined);
   return <div className="site">
     <a className="skip" href="#main">Ir al contenido</a>
     <header id="inicio" className={home?'hero':'subheader'}>
-      {home&&hero&&<ResponsiveImage block={hero} hero/>}
+      {hero&&<ResponsiveImage block={hero} hero/>}
       <div className="hero-title"><a href="/" className="wordmark">MURUS <span>studio</span></a>{home&&<><h1>Diseño y construcción virtual</h1><p>Visualización, construcción y diseño arquitectónico virtual</p></>}</div>
     </header>
     <Navigation home={home}/>

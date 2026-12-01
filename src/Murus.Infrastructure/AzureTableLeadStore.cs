@@ -20,7 +20,8 @@ public sealed class AzureTableLeadStore : ILeadStore
         {
             ["Brand"] = "MURUS", ["Source"] = "Website", ["Status"] = "New",
             ["Name"] = lead.Name, ["Email"] = lead.Email, ["Phone"] = lead.Phone,
-            ["Message"] = lead.Message, ["PrivacyAccepted"] = true,
+            ["Message"] = lead.Message, ["PrivacyAccepted"] = true, ["PrivacyAcceptedUtc"] = lead.CreatedAtUtc,
+            ["FollowUpStatus"] = "new", ["PhoneNumber"] = lead.Phone, ["CreatedUtc"] = lead.CreatedAtUtc,
             ["PrivacyNoticeVersion"] = lead.PrivacyNoticeVersion, ["CreatedAtUtc"] = lead.CreatedAtUtc,
             ["UtmSource"] = lead.UtmSource, ["UtmMedium"] = lead.UtmMedium, ["UtmCampaign"] = lead.UtmCampaign
         };

@@ -17,7 +17,7 @@ builder.Services.AddRateLimiter(options =>
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
-var tableEndpoint = builder.Configuration["Storage:TableEndpoint"];
+var tableEndpoint = builder.Configuration["Leads:Storage:TableEndpoint"];
 var noticeVersion = builder.Configuration["Leads:PrivacyNoticeVersion"] ?? "";
 var enabled = builder.Configuration.GetValue<bool>("Leads:Enabled");
 if (enabled && (string.IsNullOrWhiteSpace(noticeVersion) ||
@@ -52,8 +52,9 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 app.UseRateLimiter();
-app.MapHealthChecks("/health");
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapGet("/api/config", () => Results.Ok(new { leadCaptureEnabled = enabled, privacyNoticeVersion = enabled ? noticeVersion : "" }));
+app.MapGet("/api/public-capabilities", () => Results.Ok(new { leadCaptureEnabled = enabled, privacyNoticeVersion = enabled ? noticeVersion : "", attachmentsEnabled = false }));
 app.MapPost("/api/leads", async (LeadRequest request, HttpContext context, ILogger<Program> logger, CancellationToken ct) =>
 {
     if (!enabled) return Results.Problem(statusCode: 503, title: "La captura de contactos aún no está habilitada.");

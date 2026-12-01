@@ -5,3 +5,18 @@ Requisitos: Node 22.12+, .NET 10 SDK, PowerShell 7, Azure CLI. Desde la raíz: n
 Captura previa al cambio DNS: npm run capture desde raíz. No se ejecutó aún. npm run build después de captura. El prototipo sin captura tiene contenido de referencia parcial y no es release candidate. No usar el 404 de preview Vite como verificación de status real; probar API publicada.
 
 No se han creado recursos Azure. Site:AllowIndexing false por defecto; Site__AllowIndexing=true sólo en producción aprobada. /health y /api/config. En staging añadir protección de acceso si procede. Mantener WordPress y LCE intactos. 
+
+## Staging scripts (written, not run)
+
+Run from repo root after visual review and successful build. Explicit subscription required; never use LCE app as target.
+
+```powershell
+./scripts/Provision-Azure.ps1 -SubscriptionId '<subscription-id>'
+# After reviewing shared-plan metrics and preflight:
+# ./scripts/Provision-Azure.ps1 -SubscriptionId '<subscription-id>' -Apply
+./scripts/Package.ps1
+./scripts/Deploy-Azure.ps1 -SubscriptionId '<subscription-id>' -PackagePath ./artifacts/murus-preview.zip -ExpectedSha256 '<hash>'
+# Add -Apply only after approval; staging only, no DNS.
+```
+
+Requires operator permissions for Azure resource management and scoped data operations. No automatic deployment in CI. The script currently ships media in wwwroot; private blob originals can be uploaded separately. Blob delivery and telemetry are pending. Staging script rejects apps with custom hostnames or enabled leads/indexing. No infrastructure created during chat.

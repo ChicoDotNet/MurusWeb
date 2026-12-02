@@ -38,7 +38,10 @@ try {
     $name="murus-preview-$($commit.Substring(0,12)).zip"
     $versioned=Join-Path $root "artifacts/$name"
     Copy-Item -LiteralPath (Join-Path $root 'artifacts/murus-preview.zip') -Destination $versioned -Force
-    Get-FileHash -LiteralPath $versioned -Algorithm SHA256
+    $digest=Get-FileHash -LiteralPath $versioned -Algorithm SHA256
+    $digest
+    $digest.Hash.ToLowerInvariant() + '  ' + $name |
+        Set-Content -LiteralPath "$versioned.sha256" -Encoding ascii
     Write-Host "UPLOAD ONLY: $versioned"
 } finally {
     ConvertTo-Json -InputObject @($results.ToArray()) -Depth 5 |

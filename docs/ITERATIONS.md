@@ -6,7 +6,7 @@ P pendiente; E en curso (implementación parcial o evidencia pendiente); V verif
 |---|---|---|
 | I01 | Inventario, requisitos, baseline Lighthouse, capturas | E: capturas originales revisadas; Lighthouse pendiente |
 | I02 | Extracción multimedia, manifiesto, deduplicación | V: captura verificada por manifiesto (755 URLs, 0 fallas); bytes en equipo del usuario |
-| I03 | Scaffolding React/NET, pruebas, CI | E: build local aprobado; CI paralelo y snapshot OIDC implementados, bootstrap/ejecución pendientes |
+| I03 | Scaffolding React/NET, pruebas, CI | E: CI frontend/backend aprobados, OIDC y restauración comprobados; runner Playwright fijado, integración pendiente |
 | I04 | Diseño visual, tipografía, componentes | E: comparación de 10 pares y corrección de overlay/altura/títulos; revalidar |
 | I05 | Portada, vídeo, menú sticky y regresiones | E: sticky previo aprobado; video con póster y altura recalibrada, aceptación pendiente |
 | I06 | Servicios, Nosotros, procesos | E: bloques originales y equipo; paridad pendiente |

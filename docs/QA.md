@@ -26,3 +26,5 @@ Turno 9: gate verify-render-build valida hash y alcance de datos por ruta, recha
 Turno 9: usuario confirmó QA turno8, no se recibieron resultados Lighthouse ni storage probe. Nuevos gates de separación datos por ruta, CSP/HSTS, caché y release-readiness. Ver QA-TURNO9.md y RELEASE-ACCEPTANCE.md. No confundir informe técnico con autorización de producción.
 
 Turno10: log del usuario acredita 37/38 pruebas, fallo video y CS8602. Se corrige probable carrera SSR/hidratación con controles deshabilitados hasta montaje, prueba de demora y guard nullable. CI previo falla checkout; ver CI.md. No afirmar aprobación nueva hasta ejecución.
+
+Turno12: CI frontend/backend verdes, OIDC y restore reales aprobados; fallo de infraestructura Playwright/Ubuntu 26.04. Fijado runner 24.04. Baseline público paralelo separado del candidato; resultados vinculados al release desplegado. Esperar resultados reales antes de ajustar puntajes.

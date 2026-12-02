@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout exact event commit (SHA-1 or SHA-256)
@@ -55,7 +55,7 @@ jobs:
         if: always() && steps.checkout.outputs.match != 'true'
         run: exit 1
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout exact event commit (SHA-1 or SHA-256)
@@ -96,7 +96,7 @@ jobs:
   integration:
     # No Azure access on PRs, forks or other branches.
     if: github.repository == 'ChicoDotNet/MurusWeb' && github.ref == 'refs/heads/features/migration/dev' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: read
@@ -160,6 +160,8 @@ jobs:
           dotnet-version: '10.0.x'
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
+      - name: Verify downloaded media before build
+        run: npm run assets:check
       - name: Full accumulated QA and published executable smoke
         run: pwsh -NoProfile -File scripts/Prepare-Release.ps1
       - name: Lighthouse on local candidate (not a production score)
@@ -170,11 +172,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ci-qa-${{ github.run_id }}
+          name: ci-qa-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             artifacts/qa-logs/
-            artifacts/lighthouse-local/summary.json
+            artifacts/lighthouse-local/
             test-results/
+            artifacts/candidate/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
@@ -183,11 +186,12 @@ jobs:
           name: murus-preview-${{ steps.checkout.outputs.actual }}
           path: |
             artifacts/murus-preview-*.zip
+            artifacts/murus-preview-*.sha256
           if-no-files-found: error
           retention-days: 7
   staging-audit:
     if: github.event_name == 'workflow_dispatch' && inputs.staging_release != '' && github.repository == 'ChicoDotNet/MurusWeb' && github.ref == 'refs/heads/features/migration/dev'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: read

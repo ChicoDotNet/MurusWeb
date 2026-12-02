@@ -1,33 +1,139 @@
 name: CI
 on:
   push:
-    branches: [dev, 'features/**']
+    branches: [dev, 'features/**', main]
   pull_request:
     branches: [dev, main]
   workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: Optional exact checkout commit for diagnostic manual rerun
+        required: false
+        type: string
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  build:
+  frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
+          node-version: '24'
+      - id: checkout
+        run: node scripts/ci-checkout.mjs
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
       - run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
       - run: pwsh -NoProfile -File scripts/Test-Scripts.ps1
       - run: npm test
-      - run: dotnet test tests/Murus.UnitTests/Murus.UnitTests.csproj -c Release
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-      - run: mkdir -p src/Murus.Api/wwwroot && cp -r src/Murus.Web/dist/. src/Murus.Api/wwwroot/
-      - run: dotnet publish src/Murus.Api/Murus.Api.csproj -c Release -o artifacts/publish
-      - uses: actions/upload-artifact@v4
+      - run: npm run check
+      - name: Verify checkout identity
+        if: always() && steps.checkout.outputs.match != 'true'
+        run: exit 1
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: murus-preview
-          path: artifacts/publish
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: checkout
+        run: node scripts/ci-checkout.mjs
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/Murus.UnitTests/Murus.UnitTests.csproj -c Release
+      - run: dotnet build src/Murus.Api/Murus.Api.csproj -c Release -warnaserror
+      - name: Verify checkout identity
+        if: always() && steps.checkout.outputs.match != 'true'
+        run: exit 1
+  integration:
+    # No Azure access on PRs, forks or other branches.
+    if: github.repository == 'ChicoDotNet/MurusWeb' && github.ref == 'refs/heads/features/migration/dev' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: checkout
+        run: node scripts/ci-checkout.mjs
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      - name: Check immutable input configuration
+        env:
+          INPUT_HASH: ${{ vars.MURUS_CI_INPUT_SHA256 }}
+          CLIENT_ID: ${{ vars.MURUS_CI_CLIENT_ID }}
+          TENANT_ID: ${{ vars.MURUS_CI_TENANT_ID }}
+        run: |
+          [[ "$INPUT_HASH" =~ ^[a-f0-9]{64}$ ]] && [[ -n "$CLIENT_ID" && -n "$TENANT_ID" ]] || { echo "::error::One-time Azure CI bootstrap required (docs/CI.md)."; exit 1; }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.MURUS_CI_CLIENT_ID }}
+          tenant-id: ${{ vars.MURUS_CI_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Restore hash-pinned metadata and public derivatives from private Blob
+        env:
+          INPUT_HASH: ${{ vars.MURUS_CI_INPUT_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/murus-input" "$RUNNER_TEMP/murus-media"
+          az storage blob download --account-name lcemuruscommonst --container-name murus-assets --name "ci/input-$INPUT_HASH.zip" --file "$RUNNER_TEMP/murus-ci-input.zip" --auth-mode login --only-show-errors -o none
+          echo "$INPUT_HASH  $RUNNER_TEMP/murus-ci-input.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/murus-ci-input.zip" -d "$RUNNER_TEMP/murus-input"
+          node scripts/restore-ci-input.mjs "$RUNNER_TEMP/murus-input"
+          az storage blob download-batch --account-name lcemuruscommonst --source murus-assets --destination "$RUNNER_TEMP/murus-media" --pattern 'public/*' --auth-mode login --no-progress --only-show-errors -o none
+          mkdir -p src/Murus.Web/public
+          mv "$RUNNER_TEMP/murus-media/public" src/Murus.Web/public/media
+          az logout
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Full accumulated QA and published executable smoke
+        run: pwsh -NoProfile -File scripts/Prepare-Release.ps1
+      - name: Lighthouse on local candidate (not a production score)
+        run: node scripts/audit-local-candidate.mjs
+      - name: Verify checkout identity before accepting package
+        if: always() && steps.checkout.outputs.match != 'true'
+        run: exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-qa-${{ github.run_id }}
+          path: |
+            artifacts/qa-logs/
+            artifacts/lighthouse-local/summary.json
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.checkout.outputs.match == 'true' && vars.MURUS_CI_PUBLISH_ARTIFACT == 'true'
+        with:
+          name: murus-preview-${{ steps.checkout.outputs.actual }}
+          path: |
+            artifacts/murus-preview-*.zip
+          if-no-files-found: error
+          retention-days: 7

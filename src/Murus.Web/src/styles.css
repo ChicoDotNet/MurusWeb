@@ -99,3 +99,6 @@ html:not(.js) .carousel-controls{display:none}
 .contact-form :is(input,textarea,button):focus-visible{outline-offset:3px}
 .carousel-track figure{contain:layout paint}
 @media(max-width:767px){.contact-methods a{padding:.75rem;gap:.75rem}.contact-methods img{width:36px;flex-basis:36px}}
+
+/* Keep the SSR video link available before the player hydrates. */
+.video-play:disabled{cursor:wait;opacity:.8}.menu-toggle:disabled{cursor:wait}

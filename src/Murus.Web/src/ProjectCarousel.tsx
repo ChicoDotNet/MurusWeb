@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect,useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ResponsiveImage } from './ResponsiveImage';
 import type { Block } from './site';
 
@@ -6,6 +6,8 @@ export function ProjectCarousel({images,context}:{images:Block[];context:string}
   const track=useRef<HTMLDivElement>(null);
   const id=useId();
   const [position,setPosition]=useState(0);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{setReady(true);update();},[]);
   const [atEnd,setAtEnd]=useState(false);
   function move(direction:number){
     const el=track.current;
@@ -31,6 +33,6 @@ export function ProjectCarousel({images,context}:{images:Block[];context:string}
     <div className="carousel-track" id={id} ref={track} tabIndex={0} onScroll={update} onKeyDown={keyboard} aria-label="Desplaza para ver más imágenes">
       {images.map((b,i)=><figure key={(b.local??'')+'-'+i}><a href={b.local??undefined} target="_blank" rel="noopener noreferrer" aria-label={'Ampliar imagen '+(i+1)+' de '+label+' (nueva pestaña)'}><ResponsiveImage block={{...b,alt:b.alt?.trim()||label+' — imagen '+(i+1)}} sizes="(max-width: 767px) 85vw, 550px"/></a></figure>)}
     </div>
-    {images.length>1&&<div className="carousel-controls"><button type="button" aria-label="Imagen anterior" aria-controls={id} disabled={position===0} onClick={()=>move(-1)}>‹</button><span>{atEnd?images.length:position+1} / {images.length}</span><button type="button" aria-label="Imagen siguiente" aria-controls={id} disabled={atEnd} onClick={()=>move(1)}>›</button></div>}
+    {images.length>1&&<div className="carousel-controls"><button type="button" aria-label="Imagen anterior" aria-controls={id} disabled={!ready||position===0} onClick={()=>move(-1)}>‹</button><span>{atEnd?images.length:position+1} / {images.length}</span><button type="button" aria-label="Imagen siguiente" aria-controls={id} disabled={!ready||atEnd} onClick={()=>move(1)}>›</button></div>}
   </div>;
 }

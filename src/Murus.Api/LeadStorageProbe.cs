@@ -52,7 +52,7 @@ internal static class LeadStorageProbe
                 var existing = await table.GetEntityIfExistsAsync<TableEntity>("MURUS", row, cancellationToken: cleanup.Token);
                 if (existing.HasValue)
                 {
-                    var entity = existing.Value;
+                    var entity = existing.Value ?? throw new InvalidOperationException("QA read returned no entity.");
                     if (entity.GetString("Message") != marker || entity.GetString("Email") != lead.Email)
                         throw new InvalidOperationException("QA row changed; refusing deletion.");
                     await table.DeleteEntityAsync("MURUS", row, entity.ETag, cleanup.Token);

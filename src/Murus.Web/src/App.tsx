@@ -5,12 +5,14 @@ import { coverReferences, logoReference, videoPosterReferences, walkthroughUrl }
 import { ResponsiveImage } from './ResponsiveImage';
 import { Services, About, Contact } from './ContentSections';
 import { nav, normalizePath, pageMeta, sourcePage, sourceMedia } from './site';
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 
 function Navigation({home,path}:{home:boolean;path:string}){
   const [open,setOpen]=useState(false);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
   return <nav className="site-nav" aria-label="Principal"><div className="nav-inner">
-    <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="top-menu" onClick={()=>setOpen(!open)}>☰ Menú</button>
+    <button type="button" className="menu-toggle" disabled={!ready} aria-expanded={open} aria-controls="top-menu" onClick={()=>setOpen(!open)}>☰ Menú</button>
     <ul id="top-menu" className={open?'is-open':''}>{nav.map(n=><li key={n.id}><a href={home?'#'+n.id:n.route} onClick={()=>setOpen(false)} aria-current={!home&&n.route===path?'page':undefined}>{n.label}</a></li>)}</ul>
     {home&&<a href="#content" className="scroll-link" aria-label="Desplazarse al contenido">↓</a>}
   </div></nav>;

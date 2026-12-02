@@ -10,6 +10,7 @@ using Murus.Api;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 64 * 1024);
 builder.Services.AddProblemDetails();
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddHealthChecks();
 builder.Services.AddRateLimiter(options =>
 {
@@ -36,6 +37,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.Use(async (context, next) =>
 {
+    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["X-Frame-Options"] = "DENY";
@@ -46,6 +48,8 @@ app.Use(async (context, next) =>
 });
 // Serve static files before route selection; clean HTML paths are explicit below.
 
+// Compress text responses over HTTPS; image/video responses are already compressed.
+app.UseResponseCompression();
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
@@ -109,6 +113,7 @@ foreach (var route in new[] { "/", "/servicios/", "/blog/", "/galeria/", "/conta
     });
 }
 MediaEndpoints.Map(app);
+app.MapMethods("/index.html", ["GET", "HEAD"], () => Results.Redirect("/", permanent: true));
 app.MapFallback(async context =>
 {
     context.Response.StatusCode = 404;

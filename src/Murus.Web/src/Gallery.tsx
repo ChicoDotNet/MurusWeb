@@ -15,7 +15,7 @@ function projectName(text:string,category:string){
     return t===name||t===name+' anteproyecto'||t.replace('bici estacionamiento','biciestacionamiento')===name.replace('bici estacionamiento','biciestacionamiento');
   });
 }
-function groupGallery(blocks:Block[]){
+export function groupGallery(blocks:Block[]){
   const groups:Group[]=categories.map(name=>({name,blocks:[],projects:[]}));
   let active:Group|undefined,current:Group['projects'][number]|undefined;
   for(const b of blocks){
@@ -38,13 +38,15 @@ function groupGallery(blocks:Block[]){
 }
 export function Gallery({home=false}:{home?:boolean}){
   const Heading=home?'h2':'h1';
+  const CategoryHeading=home?'h3':'h2';
+  const ProjectHeading=home?'h4':'h3';
   const source=sourcePage('/galeria/')?.blocks??[];
   const groups=groupGallery(source);
   return <section id="galeria" className="section"><Heading className="section-label">Galería</Heading><p>Nuestros Proyectos</p>
-    {groups.map(g=><article className="gallery-category" key={g.name}><h3>{g.name}</h3>
-      <EditorialBlocks blocks={g.blocks} context={g.name} headingLevel={4} carousel/>
-      {g.projects.map(p=><section className="gallery-project" key={p.name}><h4>{p.name}</h4><EditorialBlocks blocks={p.blocks} context={p.name} headingLevel={5} carousel/></section>)}
-      {!g.projects.length&&projects[g.name]?.map(name=><h4 key={name}>{name}</h4>)}
+    {groups.map(g=><article className="gallery-category" key={g.name}><CategoryHeading>{g.name}</CategoryHeading>
+      <EditorialBlocks blocks={g.blocks} context={g.name} headingLevel={home?4:3} carousel/>
+      {g.projects.map(p=><section className="gallery-project" key={p.name}><ProjectHeading>{p.name}</ProjectHeading><EditorialBlocks blocks={p.blocks} context={p.name} headingLevel={home?5:4} carousel/></section>)}
+      {!g.projects.length&&projects[g.name]?.map(name=><ProjectHeading key={name}>{name}</ProjectHeading>)}
     </article>)}
   </section>;
 }

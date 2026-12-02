@@ -47,6 +47,9 @@ try{
   const config=await request('/api/config');
   assert.equal(config.status,200);
   assert.equal((await config.json()).leadCaptureEnabled,false);
+  const disabled=await request('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestId:'00000000-0000-0000-0000-000000000001',name:'QA',email:'qa@example.invalid',phone:'5551234567',message:'Synthetic QA only',privacyAccepted:true,privacyNoticeVersion:'qa'})});
+  assert.equal(disabled.status,503,'Disabled lead endpoint must not accept records');
+  await disabled.text();
   const missing=await request('/qa-route-not-found/');
   assert.equal(missing.status,404);
   assert.match(await missing.text(),/<title>Página no encontrada/i);

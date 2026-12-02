@@ -14,3 +14,12 @@ export const processReferences={
 };
 
 export const logoReference=root+'2022/09/cropped-Frontal-Tarjetas-MURUS-st.png';
+
+export const videoPosterReferences={
+  walkthrough:root+'2023/01/Portada-de-video-2.1-2-scaled.jpg',
+  home:root+'2022/10/Portada-de-video-2.1-2-scaled.jpg',
+  alternate1:root+'2022/10/Portada-de-video-3-2-scaled.jpg',
+  alternate2:root+'2022/10/Portada-de-video-4-2-scaled.jpg'
+};
+// ID confirmed in the original capture (home and servicios resource inventory).
+export const walkthroughUrl='https://www.youtube.com/embed/hlRDozOBjfU';

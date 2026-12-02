@@ -1,6 +1,7 @@
 import { useEffect,useState,useRef,type FormEvent } from 'react';
 type Config={leadCaptureEnabled:boolean;privacyNoticeVersion:string};
-export function ContactForm(){
+export function ContactForm({home=false}:{home?:boolean}){
+  const Heading=home?'h3':'h2';
   const [config,setConfig]=useState<Config|null>(null);
   const [status,setStatus]=useState<'idle'|'sending'|'success'|'error'>('idle');
   const [feedback,setFeedback]=useState('');
@@ -32,7 +33,7 @@ export function ContactForm(){
   }
   const fieldError=(key:string)=>errors[key]?.join(' ');
   return <form className="contact-form" onSubmit={submit} aria-labelledby="contact-title">
-    <h3 id="contact-title">Hablemos de tu proyecto</h3>
+    <Heading id="contact-title">Hablemos de tu proyecto</Heading>
     {config&&!config.leadCaptureEnabled&&<p>Por el momento, contáctanos directamente por correo o teléfono.</p>}
     <fieldset disabled={!config?.leadCaptureEnabled||status==='sending'}>
       {([{key:'name',label:'Nombre completo',type:'text',auto:'name',max:120},{key:'email',label:'Correo electrónico',type:'email',auto:'email',max:254},{key:'phone',label:'Teléfono',type:'tel',auto:'tel',max:30}] as const).map(f=><div className="field" key={f.key}><label htmlFor={'lead-'+f.key}>{f.label}</label><input id={'lead-'+f.key} name={f.key} type={f.type} autoComplete={f.auto} required maxLength={f.max} aria-invalid={!!fieldError(f.key)} aria-describedby={fieldError(f.key)?f.key+'-error':undefined}/>{fieldError(f.key)&&<span id={f.key+'-error'} className="field-error">{fieldError(f.key)}</span>}</div>)}

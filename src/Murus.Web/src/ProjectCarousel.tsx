@@ -6,6 +6,7 @@ export function ProjectCarousel({images,context}:{images:Block[];context:string}
   const track=useRef<HTMLDivElement>(null);
   const id=useId();
   const [position,setPosition]=useState(0);
+  const [atEnd,setAtEnd]=useState(false);
   function move(direction:number){
     const el=track.current;
     if(!el)return;
@@ -19,6 +20,7 @@ export function ProjectCarousel({images,context}:{images:Block[];context:string}
     const el=track.current;if(!el)return;
     const first=el.querySelector<HTMLElement>('figure');if(!first)return;
     const step=first.getBoundingClientRect().width+parseFloat(getComputedStyle(el).columnGap||'0');
+    setAtEnd(el.scrollLeft+el.clientWidth>=el.scrollWidth-2);
     setPosition(Math.min(images.length-1,Math.max(0,Math.round(el.scrollLeft/step))));
   }
   function keyboard(e:KeyboardEvent<HTMLDivElement>){
@@ -27,8 +29,8 @@ export function ProjectCarousel({images,context}:{images:Block[];context:string}
   const label=context||'Proyecto arquitectónico';
   return <div className="project-carousel" role="group" aria-label={'Imágenes: '+label}>
     <div className="carousel-track" id={id} ref={track} tabIndex={0} onScroll={update} onKeyDown={keyboard} aria-label="Desplaza para ver más imágenes">
-      {images.map((b,i)=><figure key={(b.local??'')+'-'+i}><a href={b.local??undefined} target="_blank" rel="noopener noreferrer" aria-label={'Ampliar imagen '+(i+1)+' de '+label}><ResponsiveImage block={{...b,alt:b.alt?.trim()||label+' — imagen '+(i+1)}} sizes="(max-width: 767px) 85vw, 550px"/></a></figure>)}
+      {images.map((b,i)=><figure key={(b.local??'')+'-'+i}><a href={b.local??undefined} target="_blank" rel="noopener noreferrer" aria-label={'Ampliar imagen '+(i+1)+' de '+label+' (nueva pestaña)'}><ResponsiveImage block={{...b,alt:b.alt?.trim()||label+' — imagen '+(i+1)}} sizes="(max-width: 767px) 85vw, 550px"/></a></figure>)}
     </div>
-    {images.length>1&&<div className="carousel-controls"><button type="button" aria-label="Imagen anterior" aria-controls={id} onClick={()=>move(-1)}>‹</button><span>{position+1} / {images.length}</span><button type="button" aria-label="Imagen siguiente" aria-controls={id} onClick={()=>move(1)}>›</button></div>}
+    {images.length>1&&<div className="carousel-controls"><button type="button" aria-label="Imagen anterior" aria-controls={id} disabled={position===0} onClick={()=>move(-1)}>‹</button><span>{atEnd?images.length:position+1} / {images.length}</span><button type="button" aria-label="Imagen siguiente" aria-controls={id} disabled={atEnd} onClick={()=>move(1)}>›</button></div>}
   </div>;
 }

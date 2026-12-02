@@ -1,5 +1,7 @@
 import { Gallery } from './Gallery';
-import { coverReferences, logoReference } from './asset-reference';
+import { VideoFacade } from './VideoFacade';
+import { PrivacyNotice } from './PrivacyNotice';
+import { coverReferences, logoReference, videoPosterReferences, walkthroughUrl } from './asset-reference';
 import { ResponsiveImage } from './ResponsiveImage';
 import { Services, About, Contact } from './ContentSections';
 import { nav, normalizePath, pageMeta, sourcePage, sourceMedia } from './site';
@@ -15,7 +17,7 @@ function Navigation({home,path}:{home:boolean;path:string}){
 }
 function HomePanel({route}:{route:string}){
   const asset=coverReferences[route]?sourceMedia(coverReferences[route]):undefined;
-  return asset?<div className="home-panel"><ResponsiveImage block={asset} sizes="100vw"/></div>:null;
+  return asset?<div className="home-panel"><ResponsiveImage block={asset} sizes="100vw" decorative/></div>:null;
 }
 function Footer(){
   const philosophy=sourcePage('/')?.blocks.filter(b=>b.kind==='p'&&b.text?.startsWith('Brindar'))??[];
@@ -31,17 +33,19 @@ export function App({path}:{path:string}){
   const background=sourceMedia(coverReferences['/']);
   const cover=coverReferences[p]?sourceMedia(coverReferences[p]):undefined;
   const logo=sourceMedia(logoReference);
-  return <div className="site">
+  return <div className={home?'site home-page':'site inner-page'}>
     <a className="skip" href="#content">Ir al contenido</a>
     <header id="inicio" className={home?'hero':'subheader'}>
       {background&&<ResponsiveImage block={background} hero/>}
-      <div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}} eager/>:<>MURUS <span>studio</span></>}</a></div>
+      <div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}} eager sizes="(max-width: 767px) 214px, 322px"/>:<>MURUS <span>studio</span></>}</a>{home&&<h1 className="visually-hidden">Murus Studio — Diseño y construcción virtual</h1>}</div>
     </header>
     <Navigation home={home} path={p}/>
     <main id="content" tabIndex={-1}>
       {home&&<section className="section home-intro" aria-labelledby="home-intro-title">
-        <h1 id="home-intro-title">Diseño y construcción virtual</h1>
+        <h2 id="home-intro-title">Diseño y construcción virtual</h2>
         {sourcePage('/')?.blocks.filter(b=>b.kind==='p'&&b.text?.trim().startsWith('Brindar')).slice(0,1).map((b,i)=><p key={i}>{b.text}</p>)}
+        <VideoFacade url={walkthroughUrl} poster={sourceMedia(videoPosterReferences.home)} title="recorrido virtual de Murus Studio"/>
+        <blockquote className="intro-quote">{sourcePage('/')?.blocks.filter(b=>b.kind==='p'&&!b.text?.trim().startsWith('Brindar')).map((b,i)=><p key={i}>{b.text}</p>)}</blockquote>
       </section>}
       {!home&&cover&&<div className="section-cover"><ResponsiveImage block={cover} hero/></div>}
       {!home&&(p==='/privacidad/'||!meta.known)&&<h1 className="page-title">{p==='/privacidad/'?'Aviso de privacidad':'Página no encontrada'}</h1>}
@@ -54,7 +58,7 @@ export function App({path}:{path:string}){
       {home&&<div className="section gallery-link"><a className="section-link" href="/galeria/">Ver galería completa</a></div>}
       {home&&<HomePanel route="/contacto/"/>}
       {(home||p==='/contacto/')&&<Contact home={home}/>}
-      {p==='/privacidad/'&&<section className="section"><p>El aviso definitivo está pendiente de aprobación. La captura de datos está deshabilitada.</p><a href="/contacto/">Volver a contacto</a></section>}
+      {p==='/privacidad/'&&<section className="section"><PrivacyNotice/><a href="/contacto/">Volver a contacto</a></section>}
       {!meta.known&&<p className="section"><a href="/">Volver a inicio</a></p>}
     </main><Footer/>
   </div>;

@@ -1,6 +1,6 @@
 import type { Block } from './site';
 
-export function ResponsiveImage({block,hero=false,eager=false,sizes}:{block:Block;hero?:boolean;eager?:boolean;sizes?:string}) {
+export function ResponsiveImage({block,hero=false,eager=false,sizes,decorative=false}:{block:Block;hero?:boolean;eager?:boolean;sizes?:string;decorative?:boolean}) {
   if(!block.local)return null;
   const variants=(block.variants??[]).filter(v=>v.width>0);
   const srcSet=variants.length?variants.map(v=>v.local+' '+v.width+'w').join(', '):undefined;
@@ -8,7 +8,7 @@ export function ResponsiveImage({block,hero=false,eager=false,sizes}:{block:Bloc
     src={block.local}
     srcSet={srcSet}
     sizes={srcSet?(hero?'100vw':sizes??'(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 360px'):undefined}
-    alt={hero?'':block.alt?.trim()||block.heading?.trim()||''}
+    alt={hero||decorative?'':block.alt?.trim()||block.heading?.trim()||''}
     width={block.width||undefined} height={block.height||undefined}
     loading={hero||eager?'eager':'lazy'} decoding={hero?'auto':'async'} fetchPriority={hero?'high':'auto'}/>;
 }

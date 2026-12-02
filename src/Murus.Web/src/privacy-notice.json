@@ -1,0 +1,30 @@
+{
+  "approved": false,
+  "version": "",
+  "sections": [
+    {
+      "title": "Responsable y domicilio",
+      "paragraphs": [
+        "PENDIENTE DE APROBACIÓN: identidad o razón social del responsable y domicilio."
+      ]
+    },
+    {
+      "title": "Datos y finalidades",
+      "paragraphs": [
+        "PENDIENTE DE APROBACIÓN: nombre, correo, teléfono, mensaje y datos técnicos mínimos; atención de solicitudes de proyectos y seguimiento."
+      ]
+    },
+    {
+      "title": "Derechos y contacto",
+      "paragraphs": [
+        "PENDIENTE DE APROBACIÓN: procedimiento, canal y condiciones para ejercer derechos, revocar consentimiento y limitar uso."
+      ]
+    },
+    {
+      "title": "Conservación, transferencias y cambios",
+      "paragraphs": [
+        "PENDIENTE DE APROBACIÓN: plazo y criterios de conservación, encargados, transferencias aplicables y forma de comunicar cambios."
+      ]
+    }
+  ]
+}

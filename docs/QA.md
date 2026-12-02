@@ -34,3 +34,5 @@ Turno13: 39/39 pruebas y 10 mediciones locales, ver QA-TURNO13.md. Corregidos fa
 Turno14: resultados 40/40, CLS0, A/BP100, diagnóstico SEO100, P móvil96.4 desktop99.4; ver QA-TURNO14.md. Optimización de portada con gate de preload y resumen de misses por ruta; nuevo CI pendiente. Baseline público verde no es candidato desplegado.
 
 Turno15: CI previo verde 1edbad5a2157. Inventario de movimiento independiente y 5 E2E de movimiento/diálogo añadidas; no declarar paridad ni métricas nuevas hasta ejecutar. Ver QA-TURNO15.md.
+
+Turno16: inventario observado 20/20, CI previo 45/45; calibración 5 paneles, 2s fade direccional, 3 slides y autoplay accesible. Ver QA-TURNO16.md. Nuevo gate y 3 pruebas pendientes de ejecución.

@@ -2,7 +2,7 @@ import { usePortfolioMotion } from './portfolio-motion';
 import { Gallery } from './Gallery';
 import { VideoFacade } from './VideoFacade';
 import { PrivacyNotice } from './PrivacyNotice';
-import { coverReferences, logoReference, videoPosterReferences, walkthroughUrl } from './asset-reference';
+import { coverReferences, homePanelReferences, logoReference, videoPosterReferences, walkthroughUrl } from './asset-reference';
 import { ResponsiveImage } from './ResponsiveImage';
 import { Services, About, Contact } from './ContentSections';
 import { nav, normalizePath, pageMeta, sourcePage, sourceMedia } from './site';
@@ -22,8 +22,8 @@ function Navigation({home,path}:{home:boolean;path:string}){
   </div></nav>;
 }
 function HomePanel({route}:{route:string}){
-  const asset=coverReferences[route]?sourceMedia(coverReferences[route]):undefined;
-  return asset?<div className="home-panel"><ResponsiveImage block={asset} sizes="100vw" decorative/></div>:null;
+  const asset=homePanelReferences[route]?sourceMedia(homePanelReferences[route]):undefined;
+  return asset?<div className="home-panel" data-panel={route}><ResponsiveImage block={asset} sizes="100vw" decorative/></div>:null;
 }
 function Footer(){
   const philosophy=sourcePage('/')?.blocks.filter(b=>b.kind==='p'&&b.text?.startsWith('Brindar'))??[];
@@ -48,6 +48,7 @@ export function App({path}:{path:string}){
     </header>
     <Navigation home={home} path={p}/>
     <main id="content" tabIndex={-1}>
+      {home&&<HomePanel route="/"/>}
       {home&&<section className="section home-intro" aria-labelledby="home-intro-title">
         <h2 id="home-intro-title">Diseño y construcción virtual</h2>
         {sourcePage('/')?.blocks.filter(b=>b.kind==='p'&&b.text?.trim().startsWith('Brindar')).slice(0,1).map((b,i)=><p key={i}>{b.text}</p>)}

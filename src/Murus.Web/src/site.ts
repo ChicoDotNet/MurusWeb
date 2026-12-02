@@ -1,3 +1,4 @@
+import {panelMedia} from './panel-media';
 export const routes = ['/', '/servicios/', '/blog/', '/galeria/', '/contacto/', '/privacidad/'] as const;
 export const nav = [
   { id:'inicio', label:'Inicio', route:'/' },
@@ -49,7 +50,7 @@ export const projects: Record<string,string[]> = {
 export const normalizeText = (text:string) => text.normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
 
 export function sourceMedia(url:string):Block|undefined {
-  const block=mediaMap[url];
+  const block=mediaMap[url]??panelMedia[url];
   if(block)return block;
   const target=new URL(url).pathname;
   return Object.entries(mediaMap).find(([key])=>new URL(key).pathname===target)?.[1]

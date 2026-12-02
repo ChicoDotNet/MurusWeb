@@ -20,14 +20,13 @@ P pendiente; E en curso (implementación parcial o evidencia pendiente); V verif
 | I14 | SEO, HTML estático, datos estructurados, rastreo IA | E: prerender, sitemap, Organization, breadcrumbs, OG, llms.txt; falta auditoría |
 | I15 | QA acumulativo, accesibilidad y comparación | E: CI 40/40 aprobado 1edbad5a2157, métricas y regresión visual final pendientes |
 | I16 | Publicación DNS/HTTPS, rollback y entrega | E: runbook de aceptación y corte preparado, sin autorización ni ejecución |
-
-| I17 | Inventario automatizado de efectos y comportamientos originales | E: workflow y captura de estados implementados, evidencia pendiente |
-| I18 | Parallax, portadas y transiciones | E: primer candidato progresivo desktop, calibración contra inventario pendiente |
-| I19 | Animaciones de contenido y microinteracciones | E: reveal por intersección, hover y preferencia movimiento reducido, CI pendiente |
-| I20 | Galerías y reproductores | E: ampliación modal accesible, fallback estático, textos home recuperados; poster/video y paridad pendientes |
-| I21 | Ajuste fino de composición desktop/móvil | P |
-| I22 | Persistencia y formulario, aviso aprobado | P |
-| I23 | Regresión completa y aceptación técnica | P |
+| I17 | Inventario automatizado de efectos y comportamientos originales | V: 20/20 estados públicos, run 46923057425 |
+| I18 | Parallax, portadas y transiciones | E: cinco paneles originales, geometría y fijación desktop calibradas; CI/aceptación pendientes |
+| I19 | Animaciones de contenido y microinteracciones | E: fade direccional 2s calibrado, preservando SSR y reduced motion; CI pendiente |
+| I20 | Galerías y reproductores | E: modal verificado 45/45; tres slides desktop y avance 5s con pausa, video exacto aún pendiente |
+| I21 | Ajuste fino de composición desktop/móvil | E: calibración con inventario medido, QA pendiente |
+| I22 | Persistencia y formulario, aviso aprobado | E: probe CLI listo, aprobación y ejecución Azure pendientes |
+| I23 | Regresión completa y aceptación técnica | E: CI candidato, pruebas nuevas, auditoría pública tras deploy pendiente |
 | I24 | Aceptación humana y publicación definitiva | P |
 
 QA turno 4 ejecutado por usuario; ver QA-TURNO5.md. No declarar cumplimiento sin evidencia.

@@ -1,6 +1,6 @@
 // Only data actually consumed by React. Full source/manifest stays in artifacts.
 const mediaPaths = new Set([
-  '2023/09/cropped-T-11-1.jpg','2023/01/IMG_20220914_202603-2000x1200.jpg','2023/09/Casa-TK-Mod.jpg',
+  '2023/09/cropped-T-11-1.jpg','2023/09/Para-insta-4-1.jpg','2023/09/G-House.jpg','2023/01/IMG_20220914_202603-2000x1200.jpg','2023/09/Casa-TK-Mod.jpg',
   '2023/09/Para-insta-3-1920x1200.jpg','2022/09/Memorial-toma-desde-abajo-2-2-scaled.jpg',
   '2022/09/cropped-Frontal-Tarjetas-MURUS-st.png','2023/01/Urbanismo.jpg','2023/01/112-1-2048x1525.png',
   '2023/01/15533-e1674077396490.jpg','2023/01/Imagen-de-WhatsApp-2023-01-18-a-las-14.36.39-e1674078207534.jpg',

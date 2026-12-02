@@ -151,3 +151,23 @@ html:not(.js) .carousel-controls{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){.gallery-lightbox[open]{animation:murus-dialog-in .2s ease-out}}
 @media(prefers-reduced-motion:reduce){.hero .hero-image,.home-panel>img,.gallery-lightbox[open]{animation:none!important;transform:none!important}.carousel-track img{transition:none!important}}
 @media print{.hero .hero-image,.home-panel>img{animation:none!important;transform:none!important}.gallery-lightbox{display:none!important}}
+
+/* I21: exact five-panel geometry observed in original. Native scroll-driven transform
+   recreates fixed-view image without eagerly loading CSS backgrounds. */
+@media screen and (min-width:768px){
+  .home-panel{height:100svh;view-timeline-name:--murus-fixed-panel;view-timeline-axis:block}
+  #galeria .carousel-track{grid-auto-columns:calc((100% - 32px)/3)}
+}
+@keyframes murus-fixed-panel{from{transform:translateY(-100svh)}to{transform:translateY(100svh)}}
+@supports(animation-timeline:scroll()){
+  @media screen and (min-width:768px) and (prefers-reduced-motion:no-preference){
+    html[data-motion-ready="true"] .home-panel>img{animation:murus-fixed-panel linear both;animation-timeline:--murus-fixed-panel;animation-range:entry 0% exit 100%}
+  }
+}
+@media screen and (max-width:767px){
+  .home-panel[data-panel="/"]{height:65.38vw}
+  .home-panel[data-panel="/servicios/"]{height:100vw}
+  .home-panel[data-panel="/blog/"],.home-panel[data-panel="/contacto/"]{height:56.15vw}
+  .home-panel[data-panel="/galeria/"]{height:62.56vw}
+}
+.carousel-controls .carousel-pause{font-size:1rem}

@@ -23,3 +23,12 @@ export const videoPosterReferences={
 };
 // ID confirmed in the original capture (home and servicios resource inventory).
 export const walkthroughUrl='https://www.youtube.com/embed/hlRDozOBjfU';
+
+// Five homepage panels identified by computed background URLs in the motion inventory.
+export const homePanelReferences:Record<string,string>={
+  '/':root+'2023/09/Para-insta-4-1.jpg',
+  '/servicios/':root+'2023/09/G-House.jpg',
+  '/blog/':coverReferences['/blog/'],
+  '/galeria/':coverReferences['/galeria/'],
+  '/contacto/':coverReferences['/contacto/']
+};

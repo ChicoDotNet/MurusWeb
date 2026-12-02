@@ -2,7 +2,7 @@ import {useEffect} from 'react';
 
 // Progressive enhancement: no initially hidden content, no layout animations,
 // and no animation of the first viewport/LCP. The portfolio works without JS.
-const targets='.section-label,.editorial-section > h2,.editorial-section > h3,.editorial-section > p:first-of-type,.gallery-category > h2,.gallery-category > h3,.gallery-project > h3,.gallery-project > h4,.team > li,.intro-quote,.services-intro';
+const targets='.section-label,.home-intro > p,.home-intro > .video-block,.gallery-project > p:first-of-type,.gallery-category > p:first-of-type,.contact-methods > p,.editorial-section > h2,.editorial-section > h3,.editorial-section > p:first-of-type,.gallery-category > h2,.gallery-category > h3,.gallery-project > h3,.gallery-project > h4,.team > li,.intro-quote,.services-intro';
 export function usePortfolioMotion(){
   useEffect(()=>{
     const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,9 +26,18 @@ export function usePortfolioMotion(){
           observer?.unobserve(node);
           if(preference.matches||node.contains(document.activeElement))continue;
           node.dataset.motionRevealed='true';
+          // Original widgets use slow fadeIn, fadeInDown, fadeInLeft and fadeInRight.
+          // Direction assignment is calibrated by section, not a claim of widget-for-widget identity.
+          const service=node.closest('#servicios');
+          const gallery=node.closest('#galeria');
+          const isHeading=/^H[1-6]$/.test(node.tagName);
+          const index=service?Array.from(service.querySelectorAll('.editorial-section')).indexOf(node.closest('.editorial-section')!):-1;
+          const direction=gallery?(isHeading?'down':'left'):service?(isHeading?'down':index%2===0?'left':'right'):'fade';
+          const offsets={down:'translateY(-36px)',left:'translateX(-36px)',right:'translateX(36px)',fade:'none'};
+          node.dataset.motionDirection=direction;
           const animation=node.animate(
-            [{opacity:.72,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],
-            {duration:440,easing:'cubic-bezier(.22,.61,.36,1)',fill:'none'}
+            [{opacity:.18,transform:offsets[direction]},{opacity:1,transform:'none'}],
+            {duration:2000,easing:'ease',fill:'none'}
           );
           playing.add(animation);
           animation.finished.then(()=>playing.delete(animation),()=>playing.delete(animation));

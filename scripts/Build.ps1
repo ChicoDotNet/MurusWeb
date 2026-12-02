@@ -31,6 +31,8 @@ try {
     npm run build
     if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed' }
     if (!$PreviewWithoutMedia) {
+        node scripts/verify-panel-media.mjs
+        if ($LASTEXITCODE -ne 0) { throw 'Home panel verification failed.' }
         node scripts/verify-render-build.mjs
         if ($LASTEXITCODE -ne 0) { throw 'Route hydration data check failed.' }
     }

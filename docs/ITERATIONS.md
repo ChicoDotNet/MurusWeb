@@ -27,6 +27,6 @@ P pendiente; E en curso (implementación parcial o evidencia pendiente); V verif
 | I21 | Ajuste fino de composición desktop/móvil | E: calibración con inventario medido, QA pendiente |
 | I22 | Persistencia y formulario, aviso aprobado | E: 14 pruebas .NET aprobadas, probe CLI real y aviso pendientes |
 | I23 | Regresión completa y aceptación técnica | E: 53/53 aprobadas, auditoría pública exacta preparada |
-| I24 | Aceptación humana y publicación definitiva | E: candidato staging aprobado CI; pendiente aceptación humana, privacidad y autorización de corte |
+| I24 | Aceptación humana y publicación definitiva | E: candidato staging aprobado CI; usuario acepta dirección visual para parcial; nuevo gate de aviso y rastreo Azure, confirmación legal, prueba Table y corte pendientes |
 
 QA turno 4 ejecutado por usuario; ver QA-TURNO5.md. No declarar cumplimiento sin evidencia.

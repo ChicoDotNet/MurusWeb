@@ -64,3 +64,6 @@ Turno16: mantener staging y noindex/leads false hasta validar candidato calibrad
 I22: pruebas del handler productivo se ejecutan en CI sin acceso de escritura a Azure. No sustituir la prueba real del probe ni habilitar intake sólo por CI verde.
 
 Turno17: ZIP candidato de staging 8a8f24f38e2a, artifact 15634441980, SHA-256 en docs/staging-candidate.json. Desplegar sólo Murus y validar /health. Reejecutar Acceptance audit (read-only) después de deploy; no cambia Azure. Mantener WordPress, noindex y leads false. Ver QA-TURNO17.md.
+
+## Turno 18 — entrega parcial
+Tras CI verde y deploy del ZIP exacto: Site__AllowIndexing=true y Site__AllowAzureHostIndexing=true para rastreo en Azure, canonical oficial intacto. La captura real requiere ejecutar probe de Table, confirmar nombre legal y texto, y configurar Leads__ResponsibleName, Leads__NoticeApproved=true, Leads__PrivacyNoticeVersion=2026-12-02-v1, Leads__Enabled=true. Defaults deshabilitados. No DNS. Rollback: ambos flags de indexación false y Leads__Enabled=false / Leads__NoticeApproved=false. Test-Staging.ps1 -ExpectedRelease <sha> -ExpectAzureIndexing [-ExpectLeads].

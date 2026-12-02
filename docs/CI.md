@@ -29,3 +29,5 @@ Turno15: workflow Motion reference (read-only) se activa al modificar su script/
 Turno16: Motion reference aprobado run 46923057425 y CI 46923434361 (45/45). Calibración nueva requiere CI y auditoría post-deploy; no repetir captura del mismo staging.
 
 Turno17: CI 53/53 aprobado. Workflow Acceptance audit se activa al cambiar receipt/script/workflow, bloquea antes de auditar si el release no es el fijado, se reejecuta tras deploy. No necesita dispatch en main, OIDC ni permisos de escritura. Conserva reportes vinculados al release de staging antes/después; auditorías secuenciales. Ver QA-TURNO17.md.
+
+Turno18: smoke-indexing.mjs valida hosts, canonical, privacidad y configuración con identidad sintética sin escribir Table. Staging smoke parametrizable para demo pública. No reutilizar auditoría fijada a otro SHA.

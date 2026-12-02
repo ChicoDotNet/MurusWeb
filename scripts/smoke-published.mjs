@@ -62,6 +62,11 @@ try{
     assert.match(icon.headers.get('content-type')??'',/image\/(?:x-icon|vnd\.microsoft\.icon)/i);
     await icon.arrayBuffer();
   }
+  const privacy=await request('/privacidad/');
+  const privacyHtml=await privacy.text();
+  assert.match(privacyHtml,/Identidad jurídica por confirmar/);
+  assert.match(privacyHtml,/Derechos ARCO/);
+  assert.match(privacyHtml,/2026-12-02-v1/);
   const config=await request('/api/config');
   assert.equal(config.status,200);
   assert.equal((await config.json()).leadCaptureEnabled,false);

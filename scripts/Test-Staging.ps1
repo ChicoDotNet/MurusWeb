@@ -2,7 +2,10 @@
 [CmdletBinding()]
 param(
     [string]$Origin='https://murus-studio.azurewebsites.net',
-    [string]$ExpectedRelease
+    [string]$ExpectedRelease,
+    [switch]$ExpectAzureIndexing,
+    [switch]$ExpectLeads,
+    [string]$ExpectedNoticeVersion='2026-12-02-v1'
 )
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
@@ -22,8 +25,10 @@ function Check([string]$Route,[int]$ExpectedStatus=200,[string]$Method='GET'){
 }
 foreach($route in @('/','/servicios/','/blog/','/galeria/','/contacto/','/privacidad/')){
     $r=Check $route
-    if("$($r.Headers['X-Robots-Tag'])" -notmatch 'noindex' -or "$($r.Headers['X-Murus-Release'])" -ne $ExpectedRelease){
-        throw "Wrong release or missing staging noindex at $route"
+    $shouldNoindex=(!$ExpectAzureIndexing -or $route -eq '/privacidad/')
+    $hasNoindex="$($r.Headers['X-Robots-Tag'])" -match 'noindex'
+    if($hasNoindex -ne $shouldNoindex -or "$($r.Headers['X-Murus-Release'])" -ne $ExpectedRelease){
+        throw "Wrong release or indexing policy at $route"
     }
     if($r.Content -match '<title>Página no encontrada'){throw "Wrong title at $route"}
     if("$($r.Headers['Content-Security-Policy'])" -notmatch "frame-ancestors 'none'"){throw "Missing CSP at $route"}
@@ -39,7 +44,9 @@ foreach($route in @('/','/servicios/','/blog/','/galeria/','/contacto/','/privac
 foreach($route in @('/sitemap.xml','/robots.txt','/llms.txt')){$null=Check $route}
 $null=Check '/qa-route-not-found/' 404
 $config=Invoke-RestMethod "$origin/api/config" -TimeoutSec 60
-if($config.leadCaptureEnabled){throw 'Staging must not accept public leads.'}
+if([bool]$config.leadCaptureEnabled -ne [bool]$ExpectLeads){throw 'Unexpected public lead capture policy.'}
+if($ExpectLeads -and $config.privacyNoticeVersion -ne $ExpectedNoticeVersion){throw 'Unexpected privacy notice version.'}
+if($ExpectLeads){$notice=Check '/privacidad/';if($notice.Content -match 'Identidad jurídica por confirmar|Versión para revisión'){throw 'Public notice is not activated.'}}
 $manifestPath=Join-Path $root 'artifacts/source/optimized-manifest.json'
 $sample=$null
 if(Test-Path -LiteralPath $manifestPath){

@@ -1,29 +1,46 @@
 {
-  "approved": false,
-  "version": "",
+  "approved": true,
+  "version": "2026-12-02-v1",
   "sections": [
     {
-      "title": "Responsable y domicilio",
+      "title": "Identidad y domicilio del responsable",
       "paragraphs": [
-        "PENDIENTE DE APROBACIÓN: identidad o razón social del responsable y domicilio."
+        "El responsable del tratamiento es la persona física o moral identificada al inicio de este aviso, que opera comercialmente como Murus Studio, con domicilio de contacto en Plaza Melchor Ocampo 30, Int. 5, Col. Cuauhtémoc, C.P. 06500, Ciudad de México, México. El canal de contacto para asuntos de privacidad es proyectos@murus-studio.com."
       ]
     },
     {
-      "title": "Datos y finalidades",
+      "title": "Datos personales tratados",
       "paragraphs": [
-        "PENDIENTE DE APROBACIÓN: nombre, correo, teléfono, mensaje y datos técnicos mínimos; atención de solicitudes de proyectos y seguimiento."
+        "El formulario solicita nombre, correo electrónico, teléfono y mensaje sobre el proyecto. Se registran el identificador de la solicitud, la fecha de recepción, la versión del aviso aceptada y, cuando están presentes en la URL, los parámetros de procedencia de campaña (UTM). La infraestructura puede tratar datos técnicos de conexión y registros operativos para seguridad y disponibilidad.",
+        "No solicitamos datos personales sensibles, patrimoniales ni financieros mediante este formulario. No incluyas en el mensaje información sensible, contraseñas, identificaciones ni datos de terceros sin autorización."
       ]
     },
     {
-      "title": "Derechos y contacto",
+      "title": "Finalidades del tratamiento",
       "paragraphs": [
-        "PENDIENTE DE APROBACIÓN: procedimiento, canal y condiciones para ejercer derechos, revocar consentimiento y limitar uso."
+        "Los datos se utilizan para recibir, identificar y responder solicitudes de información, evaluar necesidades de proyectos de arquitectura, preparar propuestas cuando se soliciten y dar seguimiento a la comunicación iniciada por la persona titular. También se utilizan los datos técnicos estrictamente necesarios para evitar abusos, mantener la seguridad y acreditar la aceptación del aviso.",
+        "No se requiere aceptar publicidad, venta de bases de datos ni finalidades secundarias para enviar el mensaje. El formulario no incorpora una suscripción a campañas comerciales independientes. Cualquier finalidad distinta que requiera consentimiento se informará y solicitará por separado."
       ]
     },
     {
-      "title": "Conservación, transferencias y cambios",
+      "title": "Derechos ARCO, revocación y limitación",
       "paragraphs": [
-        "PENDIENTE DE APROBACIÓN: plazo y criterios de conservación, encargados, transferencias aplicables y forma de comunicar cambios."
+        "Puedes solicitar acceso, rectificación, cancelación u oposición al tratamiento de tus datos (derechos ARCO), revocar tu consentimiento cuando proceda y pedir la limitación de su uso o divulgación. Envía tu solicitud a proyectos@murus-studio.com con el asunto «Privacidad – derechos ARCO», tu nombre, medio de respuesta, descripción clara del derecho que deseas ejercer y datos suficientes para identificar la solicitud. No envíes documentos de identidad por el formulario público; si es necesario acreditar tu identidad o representación, se te indicará un canal adecuado.",
+        "La solicitud se tramitará conforme a los requisitos, plazos y excepciones de la legislación aplicable: en general se comunicará la determinación en hasta 20 días y, si procede, se hará efectiva en los 15 días siguientes, con las ampliaciones legalmente permitidas. La revocación no tendrá efectos retroactivos."
+      ]
+    },
+    {
+      "title": "Conservación, seguridad y destinatarios",
+      "paragraphs": [
+        "Los datos se conservarán durante el tiempo necesario para atender la solicitud, mantener el seguimiento correspondiente y cumplir obligaciones legales o defender derechos; después deberán bloquearse o eliminarse conforme a la normativa aplicable. Se aplican controles de acceso y medidas de seguridad administrativas, físicas y técnicas acordes con el tratamiento.",
+        "El sitio utiliza servicios de infraestructura y almacenamiento de Microsoft Azure y puede contar con prestadores técnicos que actúen por cuenta del responsable y conforme a sus instrucciones. No se prevén transferencias de datos para publicidad de terceros. Si se requiere una transferencia distinta, se informará y obtendrá consentimiento cuando la ley lo exija, salvo las excepciones legales aplicables."
+      ]
+    },
+    {
+      "title": "Tecnologías de navegación y cambios al aviso",
+      "paragraphs": [
+        "El formulario no requiere cookies de publicidad ni rastreadores de marketing para funcionar. Al elegir reproducir un video o seguir un enlace externo, el navegador puede conectarse con servicios de terceros, sujetos a sus propias políticas. El reproductor externo se carga únicamente mediante una acción del visitante.",
+        "Las modificaciones al aviso se publicarán en la página /privacidad/ del sitio, indicando su nueva versión. Si una modificación requiere nuevo consentimiento, se solicitará antes del tratamiento correspondiente. Para conocer el aviso vigente o plantear dudas, escribe a proyectos@murus-studio.com."
       ]
     }
   ]

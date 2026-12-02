@@ -51,6 +51,8 @@ try {
     Copy-Item -LiteralPath (Join-Path $root 'src/Murus.Web/src/privacy-notice.json') -Destination (Join-Path $publish 'privacy-notice.json')
     node scripts/smoke-published.mjs $publish
     if ($LASTEXITCODE -ne 0) { throw 'Published ASP.NET Core smoke failed; package blocked.' }
+    node scripts/smoke-indexing.mjs $publish
+    if ($LASTEXITCODE -ne 0) { throw 'Indexing and privacy runtime policy failed; package blocked.' }
     if (!$PreviewWithoutMedia) {
         $commit = (& git rev-parse HEAD).Trim()
         if ($LASTEXITCODE -ne 0) { throw 'Unable to identify source commit.' }

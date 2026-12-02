@@ -32,4 +32,15 @@ public sealed class PrivacyApprovalTests
         Assert.False(PrivacyApproval.Matches(Approved.Replace("Contenido aprobado de prueba", "PENDIENTE"), "2026-12-v1"));
         Assert.False(PrivacyApproval.Matches("{", "2026-12-v1"));
     }
+    /// <summary>Reject an unspecified or placeholder legal name.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("Murus Studio")]
+    [InlineData("Identidad jurídica por confirmar")]
+    [InlineData("PENDIENTE")]
+    public void RejectsUnconfirmedResponsible(string name) => Assert.False(PrivacyApproval.HasResponsible(name));
+
+    /// <summary>An explicit legal name passes the structural check; approval remains an operator decision.</summary>
+    [Fact]
+    public void AcceptsConfirmedResponsible() => Assert.True(PrivacyApproval.HasResponsible("Entidad QA & Asociados, S.A. de C.V."));
 }

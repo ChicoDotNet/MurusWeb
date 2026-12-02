@@ -37,6 +37,16 @@ public static class PrivacyApproval
         catch (JsonException) { return false; }
     }
 
+    /// <summary>Reject an absent or placeholder legal identity before enabling contact collection.</summary>
+    /// <param name="name">Legal name or registered business name confirmed by the operator.</param>
+    /// <returns>Whether the provided identity is suitable for the runtime approval gate.</returns>
+    public static bool HasResponsible(string? name) =>
+        !string.IsNullOrWhiteSpace(name) && name.Trim().Length is >= 4 and <= 240 &&
+        !name.Any(char.IsControl) && !name.Contains("por confirmar", StringComparison.OrdinalIgnoreCase) &&
+        !name.Contains("pendiente", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(name.Trim(), "Murus Studio", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(name.Trim(), "Murus", StringComparison.OrdinalIgnoreCase);
+
     private static bool Complete(string? value) => !string.IsNullOrWhiteSpace(value) &&
         !value.Contains("PENDIENTE", StringComparison.OrdinalIgnoreCase);
 }

@@ -30,14 +30,18 @@ var noticeVersion = builder.Configuration["Leads:PrivacyNoticeVersion"] ?? "";
 var requested = builder.Configuration.GetValue<bool>("Leads:Enabled");
 var noticePath = Path.Combine(builder.Environment.ContentRootPath, "privacy-notice.json");
 var approved = File.Exists(noticePath) && PrivacyApproval.Matches(File.ReadAllText(noticePath), noticeVersion);
-var enabled = requested && approved &&
+var responsibleName = builder.Configuration["Leads:ResponsibleName"]?.Trim() ?? "";
+// Packaged template must match AND the operator must confirm the legal identity and approve the actual notice.
+var noticeApproved = builder.Configuration.GetValue<bool>("Leads:NoticeApproved") &&
+    PrivacyApproval.HasResponsible(responsibleName) && approved;
+var enabled = requested && noticeApproved &&
     Uri.TryCreate(tableEndpoint, UriKind.Absolute, out var uri) && uri.Scheme == "https" &&
     uri.Host.Equals("lcemuruscommonst.table.core.windows.net", StringComparison.OrdinalIgnoreCase) &&
     uri.AbsolutePath == "/" && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.UserInfo);
 if (enabled)
 {
     builder.Services.AddSingleton<ILeadStore>(_ => new AzureTableLeadStore(
-        new TableClient(new Uri(tableEndpoint!), "MurusLeadSubmissions", new DefaultAzureCredential())));
+        new TableClient(new Uri(tableEndpoint!), "MurusLeadSubmissions", new ManagedIdentityCredential())));
 }
 MediaEndpoints.Register(builder);
 var app = builder.Build();
@@ -54,9 +58,13 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["X-Frame-Options"] = "DENY";
-    if (!app.Configuration.GetValue<bool>("Site:AllowIndexing") ||
-        !new[] { "murus-studio.com", "www.murus-studio.com" }.Contains(context.Request.Host.Host, StringComparer.OrdinalIgnoreCase) ||
-        context.Request.Path.StartsWithSegments("/privacidad") || context.Request.Path.StartsWithSegments("/404.html"))
+    var host = context.Request.Host.Host;
+    var officialHost = new[] { "murus-studio.com", "www.murus-studio.com" }.Contains(host, StringComparer.OrdinalIgnoreCase);
+    var azureHost = host.Equals("murus-studio.azurewebsites.net", StringComparison.OrdinalIgnoreCase);
+    var indexableHost = app.Configuration.GetValue<bool>("Site:AllowIndexing") &&
+        (officialHost || (azureHost && app.Configuration.GetValue<bool>("Site:AllowAzureHostIndexing")));
+    if (!indexableHost || context.Request.Path.StartsWithSegments("/privacidad") ||
+        context.Request.Path.StartsWithSegments("/404.html") || context.Request.Path.StartsWithSegments("/api"))
         context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
     if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
     await next();
@@ -122,6 +130,18 @@ foreach (var route in new[] { "/", "/servicios/", "/blog/", "/galeria/", "/conta
         if (!File.Exists(html)) return Results.NotFound();
         context.Response.Headers.CacheControl = "no-cache";
         context.Response.Headers["X-Murus-Release"] = release;
+        if (route == "/privacidad/")
+        {
+            var content = File.ReadAllText(html);
+            if (PrivacyApproval.HasResponsible(responsibleName))
+                content = content.Replace("<span id=\"privacy-responsible\">Identidad jurídica por confirmar</span>",
+                    "<span id=\"privacy-responsible\">" + System.Text.Encodings.Web.HtmlEncoder.Default.Encode(responsibleName) + "</span>",
+                    StringComparison.Ordinal);
+            if (noticeApproved)
+                content = content.Replace("Versión para revisión. La captura de datos reales sólo se habilita tras confirmar el responsable y aprobar el aviso.",
+                    "Aviso de privacidad integral vigente.", StringComparison.Ordinal);
+            return Results.Content(content, "text/html; charset=utf-8");
+        }
         return Results.File(html, "text/html; charset=utf-8");
     });
 }

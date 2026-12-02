@@ -22,3 +22,5 @@ Turno 7: QA-TURNO7.md contiene evidencia 20 observaciones, 6 errores 404 en stag
 Turno 8: consultar QA-TURNO8.md. `Prepare-Release.ps1` falla antes de empaquetar si falla un paso; `Compare-Lighthouse.ps1` usa versión fijada y conserva score bruto; medir luego del deploy sin activar indexación. Comparación visual sigue necesaria. Probe Table es CLI, no HTTP; verificar cleanup.
 
 Turno 9: gate verify-render-build valida hash y alcance de datos por ruta, rechaza contenido de galería en JS compartido. Prueba E2E de hidratación independiente y fallback SSR. Comprobar nuevo bundle y Lighthouse, no asumir mejora medida hasta recibir resultados.
+
+Turno 9: usuario confirmó QA turno8, no se recibieron resultados Lighthouse ni storage probe. Nuevos gates de separación datos por ruta, CSP/HSTS, caché y release-readiness. Ver QA-TURNO9.md y RELEASE-ACCEPTANCE.md. No confundir informe técnico con autorización de producción.

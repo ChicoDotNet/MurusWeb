@@ -47,11 +47,16 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.Use(async (context, next) =>
 {
+    // No external scripts, fonts or images. YouTube is permitted only in its privacy-enhanced iframe.
+    context.Response.Headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+    if (context.Request.IsHttps || context.Request.Headers.ContainsKey("X-ARR-SSL"))
+        context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000";
     context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["X-Frame-Options"] = "DENY";
-    if (!app.Configuration.GetValue<bool>("Site:AllowIndexing"))
+    if (!app.Configuration.GetValue<bool>("Site:AllowIndexing") ||
+        context.Request.Path.StartsWithSegments("/privacidad") || context.Request.Path.StartsWithSegments("/404.html"))
         context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
     if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
     await next();
@@ -137,6 +142,7 @@ foreach (var route in new[] { "/", "/servicios/", "/blog/", "/galeria/", "/conta
 MediaEndpoints.Map(app);
 app.MapFallback(async context =>
 {
+    context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
     context.Response.StatusCode = 404;
     var file = Path.Combine(app.Environment.WebRootPath ?? "", "404.html");
     if (File.Exists(file) && !context.Request.Path.StartsWithSegments("/api"))

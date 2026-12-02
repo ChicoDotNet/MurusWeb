@@ -15,10 +15,10 @@ P pendiente; E en curso (implementación parcial o evidencia pendiente); V verif
 | I09 | API leads, dominio y pruebas | E: unit tests previos aprobados; probe Table real listo, ejecución pendiente |
 | I10 | Formulario, seguridad, validación, privacidad | E: E2E mock previo, gate aprobación y reintento escritos, aprobación/real pendiente |
 | I11 | Blob/Table/telemetría Azure | E: Table y Blob delivery privado/RBAC/packaging implementados, telemetría y smoke real pendientes |
-| I12 | Staging en Azure | V: release 1272628b11c6 confirmado en staging, 5 rutas y API accesibles; repetir smoke en nuevo release |
-| I13 | Rendimiento multimedia | E: optimizaciones medidas previas; compresión texto y auditorías Lighthouse automatizadas, nuevas métricas pendientes |
-| I14 | SEO, HTML estático, datos estructurados, rastreo IA | E: prerender, sitemap, Organization, llms.txt; falta verificación |
-| I15 | QA acumulativo, accesibilidad y comparación | E: release anterior funcional; Prepare-Release y auditorías agrupadas listas; falta ejecución/aceptación |
-| I16 | Publicación DNS/HTTPS, rollback y entrega | P |
+| I12 | Staging en Azure | V: release 90538dc6ee1c confirmado en staging, 5 rutas y API accesibles; repetir smoke en nuevo release |
+| I13 | Rendimiento multimedia | E: optimizaciones medidas previas; datos por ruta, compresión texto y gate de bundle; nuevas métricas pendientes |
+| I14 | SEO, HTML estático, datos estructurados, rastreo IA | E: prerender, sitemap, Organization, breadcrumbs, OG, llms.txt; falta auditoría |
+| I15 | QA acumulativo, accesibilidad y comparación | E: usuario confirma QA turno8; nuevo gate de aceptación preparado; evidencia nueva pendiente |
+| I16 | Publicación DNS/HTTPS, rollback y entrega | E: runbook de aceptación y corte preparado, sin autorización ni ejecución |
 
 QA turno 4 ejecutado por usuario; ver QA-TURNO5.md. No declarar cumplimiento sin evidencia.

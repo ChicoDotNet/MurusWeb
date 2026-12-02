@@ -42,6 +42,6 @@ try {
 } finally {
     ConvertTo-Json -InputObject @($results.ToArray()) -Depth 5 |
         Set-Content -LiteralPath (Join-Path $logs 'summary.json') -Encoding utf8
-    & (Join-Path $PSScriptRoot 'Export-QA.ps1') -Output (Join-Path $root 'artifacts/murus-qa-turno8.zip')
+    & (Join-Path $PSScriptRoot 'Export-QA.ps1') -Output (Join-Path $root 'artifacts/murus-qa-turno9.zip')
     Pop-Location
 }

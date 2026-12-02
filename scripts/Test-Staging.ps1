@@ -26,6 +26,14 @@ foreach($route in @('/','/servicios/','/blog/','/galeria/','/contacto/','/privac
         throw "Wrong release or missing staging noindex at $route"
     }
     if($r.Content -match '<title>Página no encontrada'){throw "Wrong title at $route"}
+    if("$($r.Headers['Content-Security-Policy'])" -notmatch "frame-ancestors 'none'"){throw "Missing CSP at $route"}
+    if("$($r.Headers['Strict-Transport-Security'])" -notmatch 'max-age='){throw "Missing HSTS at $route"}
+    if($r.Content -notmatch 'name="murus-render-data" content="(/assets/content-[a-f0-9]{24}\.json)"'){throw "Missing route data at $route"}
+    $dataPath=$Matches[1]
+    $dataResponse=Check $dataPath
+    if("$($dataResponse.Headers['Cache-Control'])" -notmatch 'immutable'){throw "Missing immutable cache for $dataPath"}
+    $renderData=$dataResponse.Content | ConvertFrom-Json
+    if($route -ne '/' -and @($renderData.pages | Where-Object {$_.route -ne '/' -and $_.route -ne $route}).Count -gt 0){throw "Unrelated content at $route"}
     $null=Check $route 200 'HEAD'
 }
 foreach($route in @('/sitemap.xml','/robots.txt','/llms.txt')){$null=Check $route}

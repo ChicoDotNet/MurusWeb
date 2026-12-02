@@ -17,3 +17,6 @@
 6. Tras aceptación y estabilidad: squash feature -> dev -> main, documentación de operación, responsables, retención, acceso y monitoreo. WordPress sólo se retira tras autorización separada. No se ha realizado ningún corte.
 
 El informe automático release-readiness.json no otorga autorización de producción. App Insights no existe en RG según preflight; decidir presupuesto y política de telemetría sin PII antes de habilitar. 
+
+## Adenda turno 16 (I21–I24)
+Validar cinco paneles de Inicio en orden y altura de referencia, efecto fijo desktop y scroll mobile, direcciones fade lentas y carrusel de tres fotos con avance a 5s y pausa accesible; confirmar videos por revisión humana. No exigir movimiento a usuarios reduced-motion. Tests de handler con doble sintético no equivalen a persistencia real. No publicar definitivamente sin gate manual y noindex por host. 

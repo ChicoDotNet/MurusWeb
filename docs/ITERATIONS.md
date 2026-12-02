@@ -25,7 +25,7 @@ P pendiente; E en curso (implementación parcial o evidencia pendiente); V verif
 | I19 | Animaciones de contenido y microinteracciones | E: fade direccional 2s calibrado, preservando SSR y reduced motion; CI pendiente |
 | I20 | Galerías y reproductores | E: modal verificado 45/45; tres slides desktop y avance 5s con pausa, video exacto aún pendiente |
 | I21 | Ajuste fino de composición desktop/móvil | E: calibración con inventario medido, QA pendiente |
-| I22 | Persistencia y formulario, aviso aprobado | E: probe CLI listo, aprobación y ejecución Azure pendientes |
+| I22 | Persistencia y formulario, aviso aprobado | E: handler real probado con doble (pruebas nuevas pendientes CI); probe CLI listo, aprobación y ejecución Azure pendientes |
 | I23 | Regresión completa y aceptación técnica | E: CI candidato, pruebas nuevas, auditoría pública tras deploy pendiente |
 | I24 | Aceptación humana y publicación definitiva | P |
 

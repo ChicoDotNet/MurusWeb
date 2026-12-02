@@ -60,3 +60,5 @@ Turno14: obtener ZIP+SHA de Actions run 46837342678 artifact 15583034549 (o post
 Turno15: no publicar hasta verificar CI del candidato de movimiento. Mantener el ZIP validado anterior para rollback. Calibrar contra inventario original antes de aceptación y reauditar staging tras publicar. No habilitar leads/indexación.
 
 Turno16: mantener staging y noindex/leads false hasta validar candidato calibrado. Prueba real de Table via az webapp ssh sigue pendiente, usar --verify-lead-storage con UUID sintético; no dar permisos escritura CI.
+
+I22: pruebas del handler productivo se ejecutan en CI sin acceso de escritura a Azure. No sustituir la prueba real del probe ni habilitar intake sólo por CI verde.

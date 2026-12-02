@@ -1,5 +1,4 @@
 using System.Threading.RateLimiting;
-using Azure;
 using Azure.Data.Tables;
 using Azure.Identity;
 using Microsoft.AspNetCore.RateLimiting;
@@ -109,30 +108,10 @@ app.MapGet("/health", (HttpContext context) =>
 });
 app.MapGet("/api/config", () => Results.Ok(new { leadCaptureEnabled = enabled, privacyNoticeVersion = enabled ? noticeVersion : "" }));
 app.MapGet("/api/public-capabilities", () => Results.Ok(new { leadCaptureEnabled = enabled, privacyNoticeVersion = enabled ? noticeVersion : "", attachmentsEnabled = false }));
-app.MapPost("/api/leads", async (LeadRequest request, HttpContext context, ILogger<Program> logger, CancellationToken ct) =>
-{
-    if (!enabled) return Results.Problem(statusCode: 503, title: "La captura de contactos aún no está habilitada.");
-    // JSON-only endpoint with no cross-origin CORS grants.
-    var errors = LeadValidator.Validate(request, noticeVersion);
-    if (errors.Count > 0) return Results.ValidationProblem(errors);
-    var store = context.RequestServices.GetRequiredService<ILeadStore>();
-    try
-    {
-        var result = await store.SaveAsync(LeadValidator.Normalize(request, DateTimeOffset.UtcNow), ct);
-        return result switch
-        {
-            LeadWriteResult.Created => Results.Json(new { id = request.RequestId }, statusCode: 201),
-            LeadWriteResult.Duplicate => Results.Ok(new { id = request.RequestId }),
-            _ => Results.Problem(statusCode: 409, title: "Identificador ya utilizado para otra solicitud.")
-        };
-    }
-    catch (RequestFailedException ex)
-    {
-        // Do not log storage exception details, entity values, headers or request bodies.
-        logger.LogWarning("Murus lead persistence failed with storage status {Status}", ex.Status);
-        return Results.Problem(statusCode: 503, title: "No se pudo guardar el contacto. Intenta de nuevo.");
-    }
-}).RequireRateLimiting("leads");
+app.MapPost("/api/leads", (LeadRequest request, HttpContext context, ILogger<Program> logger, CancellationToken ct) =>
+    LeadSubmissionEndpoint.SubmitAsync(request, enabled, noticeVersion,
+        () => context.RequestServices.GetRequiredService<ILeadStore>(), logger, ct))
+    .RequireRateLimiting("leads");
 // Explicit routes avoid the fallback endpoint preempting DefaultFilesMiddleware.
 foreach (var route in new[] { "/", "/servicios/", "/blog/", "/galeria/", "/contacto/", "/privacidad/" })
 {

@@ -17,7 +17,7 @@ export function ProjectCarousel({images,context,autoRotate=false}:{images:Block[
   const [scrollable,setScrollable]=useState(false);
   const container=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    if(!autoRotate)return;
+    if(!autoRotate||!('IntersectionObserver' in window)||!('ResizeObserver' in window))return;
     const media=matchMedia('(prefers-reduced-motion: reduce)');
     const sync=()=>setReduced(media.matches);
     sync();media.addEventListener('change',sync);
@@ -77,7 +77,7 @@ export function ProjectCarousel({images,context,autoRotate=false}:{images:Block[
     onPointerDown={e=>{if(e.target instanceof Element&&e.target.closest('.carousel-track'))setPaused(true);}}
     onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setFocused(false);}}>
     <div className="carousel-track" id={id} ref={track} tabIndex={0} onScroll={update} onKeyDown={keyboard} aria-label="Desplaza para ver más imágenes">
-      {images.map((b,i)=><figure key={(b.local??'')+'-'+i}><a href={b.local??undefined} target="_blank" rel="noopener noreferrer" aria-haspopup={ready?'dialog':undefined} aria-label={'Ampliar imagen '+(i+1)+' de '+label+(ready?'':' (nueva pestaña)')} onClick={e=>openImage(e,i)}><ResponsiveImage block={{...b,alt:b.alt?.trim()||label+' — imagen '+(i+1)}} sizes="(max-width: 767px) 85vw, 550px"/></a></figure>)}
+      {images.map((b,i)=><figure key={(b.local??'')+'-'+i}><a href={b.local??undefined} target="_blank" rel="noopener noreferrer" aria-haspopup={ready?'dialog':undefined} aria-label={'Ampliar imagen '+(i+1)+' de '+label+(ready?'':' (nueva pestaña)')} onClick={e=>openImage(e,i)}><ResponsiveImage block={{...b,alt:b.alt?.trim()||label+' — imagen '+(i+1)}} sizes={autoRotate?"(max-width: 767px) calc(100vw - 20px), (max-width: 1160px) 32vw, 370px":"(max-width: 767px) 85vw, 550px"} lowPriority/></a></figure>)}
     </div>
     {images.length>1&&<div className="carousel-controls"><button type="button" aria-label="Imagen anterior" aria-controls={id} disabled={!ready||position===0} onClick={()=>{setPaused(true);move(-1);}}>‹</button><span>{atEnd?images.length:position+1} / {images.length}</span><button type="button" aria-label="Imagen siguiente" aria-controls={id} disabled={!ready||atEnd} onClick={()=>{setPaused(true);move(1);}}>›</button>{autoRotate&&<button className="carousel-pause" type="button" disabled={!ready||reduced||!scrollable} aria-label={paused?'Reanudar rotación automática':'Pausar rotación automática'} onClick={()=>setPaused(p=>!p)}>{paused?'▶':'Ⅱ'}</button>}</div>}
     {selected!==null&&<GalleryLightbox images={images} index={selected} label={label} onChange={setSelected} onClose={closeImage}/>}

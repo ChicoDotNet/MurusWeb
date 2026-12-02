@@ -32,3 +32,5 @@ Turno12: CI frontend/backend verdes, OIDC y restore reales aprobados; fallo de i
 Turno13: 39/39 pruebas y 10 mediciones locales, ver QA-TURNO13.md. Corregidos favicon 404, menú móvil SSR con CLS y nombre accesible del video. Nuevo test estabilidad durante hidratación. Revisar resultados del nuevo run antes de publicar.
 
 Turno14: resultados 40/40, CLS0, A/BP100, diagnóstico SEO100, P móvil96.4 desktop99.4; ver QA-TURNO14.md. Optimización de portada con gate de preload y resumen de misses por ruta; nuevo CI pendiente. Baseline público verde no es candidato desplegado.
+
+Turno15: CI previo verde 1edbad5a2157. Inventario de movimiento independiente y 5 E2E de movimiento/diálogo añadidas; no declarar paridad ni métricas nuevas hasta ejecutar. Ver QA-TURNO15.md.

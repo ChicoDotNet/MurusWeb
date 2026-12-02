@@ -1,3 +1,4 @@
+import { usePortfolioMotion } from './portfolio-motion';
 import { Gallery } from './Gallery';
 import { VideoFacade } from './VideoFacade';
 import { PrivacyNotice } from './PrivacyNotice';
@@ -33,6 +34,7 @@ function Footer(){
     </div></footer>;
 }
 export function App({path}:{path:string}){
+  usePortfolioMotion();
   const p=normalizePath(path),home=p==='/';
   const meta=pageMeta(p);
   const background=sourceMedia(coverReferences['/']);

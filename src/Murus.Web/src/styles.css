@@ -115,3 +115,39 @@ html:not(.js) .carousel-controls{visibility:hidden}
   .mobile-nav summary:focus-visible{outline:3px solid #a8d8ff;outline-offset:-3px}
 }
 @media print{.mobile-nav{display:none!important}}
+
+/* I18–I20: progressive portfolio motion. No animations of dimensions or position in flow.
+   This initial calibration must be compared with the motion-reference inventory. */
+.services-intro{max-width:480px;margin:0 auto 3rem}
+.services-intro blockquote{padding:0;border:0;color:#ddd}
+@keyframes murus-hero-parallax{from{transform:translateY(0)}to{transform:translateY(22vh)}}
+@keyframes murus-panel-parallax{from{transform:translateY(-4%) scale(1.12)}to{transform:translateY(4%) scale(1.12)}}
+@supports(animation-timeline:scroll()){
+  @media screen and (min-width:768px) and (prefers-reduced-motion:no-preference){
+    html[data-motion-ready="true"] .hero .hero-image{animation:murus-hero-parallax linear both;animation-timeline:scroll(root block);animation-range:0px 100vh}
+    html[data-motion-ready="true"] .home-panel>img{animation:murus-panel-parallax linear both;animation-timeline:view(block);animation-range:entry 0% exit 100%}
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .carousel-track img,.gallery-grid img{transition:transform .32s ease,filter .32s ease}
+  .carousel-track a:hover img{transform:scale(1.035);filter:brightness(1.07)}
+  .carousel-controls button,.contact-methods a,.video-play,.social-links a{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+  .contact-methods a:hover{background:#404040}
+  .video-facade .video-play:not(:disabled):hover{background:#444;border-color:#fff}
+  .social-links a:hover{color:#fff}
+}
+.gallery-lightbox{color:#eee;background:#222;border:1px solid #555;padding:0;width:min(1200px,calc(100% - 1.5rem));max-width:calc(100% - 1.5rem);max-height:calc(100dvh - 1.5rem);overflow:auto;overscroll-behavior:contain}
+.gallery-lightbox::backdrop{background:rgba(0,0,0,.87)}
+.lightbox-inner{padding:clamp(.75rem,2vw,1.5rem)}
+.lightbox-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.75rem}
+.lightbox-header h2{font-size:clamp(1rem,2vw,1.35rem);margin:0}
+.lightbox-header button,.lightbox-controls button{min-width:44px;min-height:44px;border:1px solid #777;background:#333;color:#eee;cursor:pointer;font-size:1.5rem}
+.lightbox-controls button:disabled{opacity:.5;cursor:default}
+.lightbox-image{margin:0;display:grid;place-items:center;background:#151515;min-height:100px}
+.lightbox-image img{max-height:65dvh;width:auto;height:auto;max-width:100%;object-fit:contain}
+.lightbox-controls{display:flex;justify-content:center;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.75rem}
+.lightbox-controls a{font-size:.875rem}
+@keyframes murus-dialog-in{from{opacity:.85;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.gallery-lightbox[open]{animation:murus-dialog-in .2s ease-out}}
+@media(prefers-reduced-motion:reduce){.hero .hero-image,.home-panel>img,.gallery-lightbox[open]{animation:none!important;transform:none!important}.carousel-track img{transition:none!important}}
+@media print{.hero .hero-image,.home-panel>img{animation:none!important;transform:none!important}.gallery-lightbox{display:none!important}}

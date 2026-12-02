@@ -17,6 +17,7 @@ export function Services({home=false}:{home?:boolean}){
   const Subheading=home?'h3':'h2';
   const groups=splitSections(sourcePage('/servicios/')?.blocks??[]);
   return <section id="servicios" className="section"><Heading className="section-label">{home?'Servicios':'¿Qué hacemos?'}</Heading>
+    {home&&<div className="services-intro"><blockquote>“Nuestra arquitectura combina la belleza y la utilidad; transformando y uniendo elementos. Diseñamos con la premisa de hacer nuestro trabajo accesible para todos.”</blockquote><p>Realizar un modelo de construcción virtual nos permite analizar y resolver diversos factores, que de otra forma sólo pueden ser visibles en el proceso de construcción real del proyecto, generando un impacto en los costos de obra y atrasos en el calendario de ejecución.</p></div>}
     {groups.some(g=>g.title)?groups.filter(g=>g.title).map(g=><article className="editorial-section" key={g.title}><Subheading>{g.title}</Subheading><EditorialBlocks blocks={g.blocks} context={g.title} headingLevel={home?4:3} carousel/></article>):<><Subheading>Diseño arquitectónico</Subheading><Subheading>Museografía</Subheading><Subheading>Infografía arquitectónica</Subheading></>}
     {home&&<a className="section-link" href="/servicios/">Ver servicios</a>}
   </section>;

@@ -1,4 +1,5 @@
-import { useEffect,useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect,useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { GalleryLightbox } from './GalleryLightbox';
 import { ResponsiveImage } from './ResponsiveImage';
 import type { Block } from './site';
 
@@ -7,6 +8,18 @@ export function ProjectCarousel({images,context}:{images:Block[];context:string}
   const id=useId();
   const [position,setPosition]=useState(0);
   const [ready,setReady]=useState(false);
+  const [selected,setSelected]=useState<number|null>(null);
+  const opener=useRef<HTMLAnchorElement|null>(null);
+  function openImage(event:MouseEvent<HTMLAnchorElement>,index:number){
+    if(!ready||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
+    event.preventDefault();
+    opener.current=event.currentTarget;
+    setSelected(index);
+  }
+  function closeImage(){
+    setSelected(null);
+    opener.current?.focus({preventScroll:true});
+  }
   useEffect(()=>{setReady(true);update();},[]);
   const [atEnd,setAtEnd]=useState(false);
   function move(direction:number){
@@ -31,8 +44,9 @@ export function ProjectCarousel({images,context}:{images:Block[];context:string}
   const label=context||'Proyecto arquitectónico';
   return <div className="project-carousel" role="group" aria-label={'Imágenes: '+label}>
     <div className="carousel-track" id={id} ref={track} tabIndex={0} onScroll={update} onKeyDown={keyboard} aria-label="Desplaza para ver más imágenes">
-      {images.map((b,i)=><figure key={(b.local??'')+'-'+i}><a href={b.local??undefined} target="_blank" rel="noopener noreferrer" aria-label={'Ampliar imagen '+(i+1)+' de '+label+' (nueva pestaña)'}><ResponsiveImage block={{...b,alt:b.alt?.trim()||label+' — imagen '+(i+1)}} sizes="(max-width: 767px) 85vw, 550px"/></a></figure>)}
+      {images.map((b,i)=><figure key={(b.local??'')+'-'+i}><a href={b.local??undefined} target="_blank" rel="noopener noreferrer" aria-haspopup={ready?'dialog':undefined} aria-label={'Ampliar imagen '+(i+1)+' de '+label+(ready?'':' (nueva pestaña)')} onClick={e=>openImage(e,i)}><ResponsiveImage block={{...b,alt:b.alt?.trim()||label+' — imagen '+(i+1)}} sizes="(max-width: 767px) 85vw, 550px"/></a></figure>)}
     </div>
     {images.length>1&&<div className="carousel-controls"><button type="button" aria-label="Imagen anterior" aria-controls={id} disabled={!ready||position===0} onClick={()=>move(-1)}>‹</button><span>{atEnd?images.length:position+1} / {images.length}</span><button type="button" aria-label="Imagen siguiente" aria-controls={id} disabled={!ready||atEnd} onClick={()=>move(1)}>›</button></div>}
+    {selected!==null&&<GalleryLightbox images={images} index={selected} label={label} onChange={setSelected} onClose={closeImage}/>}
   </div>;
 }

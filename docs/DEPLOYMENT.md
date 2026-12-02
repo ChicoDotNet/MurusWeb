@@ -56,3 +56,5 @@ El flujo sigue siendo Prepare-Release.ps1 → subir sólo ZIP versionado → dep
 Turno10: CI paralelo documentado en CI.md; bootstrap de identidad federada y snapshot privado único. No habilitar despliegue automático. Mantener Prepare-Release local como fallback hasta que CI esté verificado.
 
 Turno14: obtener ZIP+SHA de Actions run 46837342678 artifact 15583034549 (o posterior verde). Descomprimir contenedor de artefacto, subir sólo ZIP interno y su sidecar; verificar SHA-256, publicar exclusivamente Murus y comprobar release /health. Auditoría comparativa real después de deploy. No activar indexación ni formulario.
+
+Turno15: no publicar hasta verificar CI del candidato de movimiento. Mantener el ZIP validado anterior para rollback. Calibrar contra inventario original antes de aceptación y reauditar staging tras publicar. No habilitar leads/indexación.

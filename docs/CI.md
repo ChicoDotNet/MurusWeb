@@ -23,3 +23,5 @@ Run 46809151837 intento 2: checkout exacto, OIDC, SHA del snapshot, restauració
 Turno13: CI integral verde (e01131378dd8, run 46831714565). Artefactos reales QA 15581406076 y paquete 15580089378. Baseline captura OK pero Chrome falla launcher; flags igual a CI local en Linux hosted. Disparar al cambiar Compare-Lighthouse.ps1. No asumir cumplimiento por salida verde: ver puntuaciones y gates en QA-TURNO13.md.
 
 Turno14: CI y baseline público verificados; paquete 466c53a68686 disponible. Diagnóstico local incluye presupuesto por ruta, no autoriza producción. No repetir comparación del staging anterior: auditar tras nuevo deploy. Ver QA-TURNO14.md.
+
+Turno15: workflow Motion reference (read-only) se activa al modificar su script/archivo; conserva report.json y capturas de estados públicos (original/staging) antes/después del scroll, no utiliza OIDC ni cambios Azure. CI candidato en paralelo, sin repetir baseline Lighthouse anterior. Ver QA-TURNO15.md.

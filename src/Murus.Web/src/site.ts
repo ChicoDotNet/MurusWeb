@@ -20,8 +20,21 @@ export function pageMeta(path: string) {
 }
 export type Block = {kind:string;heading:string;text?:string;url?:string;local?:string|null;alt?:string;width?:number;height?:number;variants?:{local:string;width:number;height:number}[];originalName?:string};
 export type SourcePage = {route:string;blocks:Block[];ids:string[];nav:{text:string;href:string}[]};
-const modules = import.meta.glob<{default:SourcePage[]}>('./generated/source.json',{eager:true});
-export const sourcePages = Object.values(modules)[0]?.default ?? [];
+let sourcePages:SourcePage[]=[];
+let mediaMap:Record<string,Block>={};
+// Only development and server-side prerender import the entire captured catalog.
+if(import.meta.env.SSR||import.meta.env.DEV){
+  const modules=import.meta.glob<{default:SourcePage[]}>('./generated/source.json',{eager:true});
+  sourcePages=Object.values(modules)[0]?.default??[];
+  const mediaModules=import.meta.glob<{default:Record<string,Block>}>('./generated/media-map.json',{eager:true});
+  mediaMap=Object.values(mediaModules)[0]?.default??{};
+}
+export type RenderData={pages:SourcePage[];media:Record<string,Block>};
+export function setRenderData(data:RenderData){sourcePages=data.pages;mediaMap=data.media;}
+export function renderDataFor(path:string):RenderData{
+  const route=normalizePath(path);
+  return {pages:sourcePages.filter(p=>route==='/'||p.route==='/'||p.route===route),media:mediaMap};
+}
 export function sourcePage(route:string) { return sourcePages.find(p=>p.route===route); }
 export const categories = [
   'Concursos','Obra Pública','Sector Salud','Interiorismo','Sector Residencial','Museografía','Urbanismo y Bioclimática','Visualización arquitectónica'
@@ -35,8 +48,6 @@ export const projects: Record<string,string[]> = {
 };
 export const normalizeText = (text:string) => text.normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
 
-const mediaModules=import.meta.glob<{default:Record<string,Block>}>('./generated/media-map.json',{eager:true});
-const mediaMap=Object.values(mediaModules)[0]?.default??{};
 export function sourceMedia(url:string):Block|undefined {
   const block=mediaMap[url];
   if(block)return block;

@@ -30,6 +30,10 @@ try {
     }
     npm run build
     if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed' }
+    if (!$PreviewWithoutMedia) {
+        node scripts/verify-render-build.mjs
+        if ($LASTEXITCODE -ne 0) { throw 'Route hydration data check failed.' }
+    }
     if (Test-Path $destination) { Remove-Item -LiteralPath $destination -Recurse -Force }
     New-Item -ItemType Directory -Force $destination | Out-Null
     Get-ChildItem -LiteralPath (Join-Path $root 'src/Murus.Web/dist') -Force |

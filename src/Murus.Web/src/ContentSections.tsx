@@ -47,7 +47,10 @@ export function Contact({home=false}:{home?:boolean}){
   const Heading=home?'h2':'h1';
   const blocks=sourcePage('/contacto/')?.blocks??[];
   return <section id="contacto" className="section"><Heading className="section-label">Contacto</Heading>
-    <div className="contact-methods"><p><a href="tel:+525586612225">+52 55 8661 2225</a></p><p><a href="mailto:proyectos@murus-studio.com">proyectos@murus-studio.com</a></p></div>
+    <div className="contact-methods">
+      <p><a href="tel:+525586612225">{blocks[0]?.kind==='image'&&<ResponsiveImage block={blocks[0]} sizes="44px" decorative/>}<span>+52 55 8661 2225</span></a></p>
+      <p><a href="mailto:proyectos@murus-studio.com">{blocks[1]?.kind==='image'&&<ResponsiveImage block={blocks[1]} sizes="44px" decorative/>}<span>proyectos@murus-studio.com</span></a></p>
+    </div>
     {blocks.filter(b=>b.kind==='p'&&b.text).length>0&&<blockquote>{blocks.filter(b=>b.kind==='p'&&b.text).map((b,i)=><p key={i}>{b.text}</p>)}</blockquote>}
     <ContactForm home={home}/>
   </section>;

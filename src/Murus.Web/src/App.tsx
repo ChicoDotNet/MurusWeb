@@ -13,8 +13,12 @@ function Navigation({home,path}:{home:boolean;path:string}){
     {home&&<a href="#content" className="scroll-link" aria-label="Desplazarse al contenido">↓</a>}
   </div></nav>;
 }
+function HomePanel({route}:{route:string}){
+  const asset=coverReferences[route]?sourceMedia(coverReferences[route]):undefined;
+  return asset?<div className="home-panel"><ResponsiveImage block={asset} sizes="100vw"/></div>:null;
+}
 function Footer(){
-  const philosophy=sourcePage('/')?.blocks.filter(b=>b.kind==='p')??[];
+  const philosophy=sourcePage('/')?.blocks.filter(b=>b.kind==='p'&&b.text?.startsWith('Brindar'))??[];
   const social=sourcePage('/')?.nav.filter(n=>['Facebook','Linkedin','Instagram'].includes(n.text))??[];
   return <footer className="site-footer"><div><h2>Encuéntranos</h2><address>Plaza Melchor Ocampo 30, Int. 5, Col. Cuauhtémoc, 06500, Ciudad de México.</address><p>Lunes a viernes de 9:00 a 17:00.</p><a href="/privacidad/">Aviso de privacidad</a></div>
     <div><h2>Filosofía</h2>{philosophy.map((b,i)=><p key={i}>{b.text}</p>)}
@@ -31,7 +35,7 @@ export function App({path}:{path:string}){
     <a className="skip" href="#content">Ir al contenido</a>
     <header id="inicio" className={home?'hero':'subheader'}>
       {background&&<ResponsiveImage block={background} hero/>}
-      <div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}}/>:<>MURUS <span>studio</span></>}</a></div>
+      <div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}} eager/>:<>MURUS <span>studio</span></>}</a></div>
     </header>
     <Navigation home={home} path={p}/>
     <main id="content" tabIndex={-1}>
@@ -41,10 +45,14 @@ export function App({path}:{path:string}){
       </section>}
       {!home&&cover&&<div className="section-cover"><ResponsiveImage block={cover} hero/></div>}
       {!home&&(p==='/privacidad/'||!meta.known)&&<h1 className="page-title">{p==='/privacidad/'?'Aviso de privacidad':'Página no encontrada'}</h1>}
+      {home&&<HomePanel route="/servicios/"/>}
       {(home||p==='/servicios/')&&<Services home={home}/>}
+      {home&&<HomePanel route="/blog/"/>}
       {(home||p==='/blog/')&&<About home={home}/>}
+      {home&&<HomePanel route="/galeria/"/>}
       {(home||p==='/galeria/')&&<Gallery home={home}/>}
       {home&&<div className="section gallery-link"><a className="section-link" href="/galeria/">Ver galería completa</a></div>}
+      {home&&<HomePanel route="/contacto/"/>}
       {(home||p==='/contacto/')&&<Contact home={home}/>}
       {p==='/privacidad/'&&<section className="section"><p>El aviso definitivo está pendiente de aprobación. La captura de datos está deshabilitada.</p><a href="/contacto/">Volver a contacto</a></section>}
       {!meta.known&&<p className="section"><a href="/">Volver a inicio</a></p>}

@@ -23,15 +23,24 @@ try{
           const response=await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:60000});
           status=response?.status()??0;
           await page.evaluate(()=>document.fonts.ready);
+          // Wait for visible image decode, not every image in the portfolio.
+          await page.evaluate(async()=>{
+            const visible=[...document.images].filter(img=>{const r=img.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0&&r.left<innerWidth&&r.right>0;});
+            await Promise.race([Promise.allSettled(visible.map(img=>img.decode())),new Promise(r=>setTimeout(r,10000))]);
+          });
           await page.screenshot({path:resolve(out,prefix+'-top.png'),animations:'disabled',timeout:30000});
           if(status===200){
             await page.evaluate(()=>window.scrollTo({top:Math.min(innerHeight,document.documentElement.scrollHeight-innerHeight),behavior:'instant'}));
             await page.waitForTimeout(350);
+            await page.evaluate(async()=>{
+              const visible=[...document.images].filter(img=>{const r=img.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0&&r.left<innerWidth&&r.right>0;});
+              await Promise.race([Promise.allSettled(visible.map(img=>img.decode())),new Promise(r=>setTimeout(r,10000))]);
+            });
             await page.screenshot({path:resolve(out,prefix+'-content.png'),animations:'disabled',timeout:30000});
           }
           const metrics=await page.evaluate(()=>{
             const describe=el=>{if(!el)return null;const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,top:r.top+scrollY,left:r.left,font:s.fontFamily,fontSize:s.fontSize,color:s.color,background:s.backgroundColor};};
-            return {title:document.title,body:describe(document.body),header:describe(document.querySelector('header')),nav:describe(document.querySelector('nav')),h1:describe(document.querySelector('h1')),headings:[...document.querySelectorAll('main h1,main h2,.entry-content h2')].map(e=>({text:e.textContent?.trim(),...describe(e)})),images:document.images.length,visibleBrokenImages:[...document.images].filter(e=>e.complete&&e.naturalWidth===0&&e.getBoundingClientRect().top<innerHeight).map(e=>e.currentSrc||e.src),documentHeight:document.documentElement.scrollHeight};
+            return {title:document.title,body:describe(document.body),header:describe(document.querySelector('header')),nav:describe(document.querySelector('nav')),h1:describe(document.querySelector('h1')),headings:[...document.querySelectorAll('main h1,main h2,.entry-content h2')].map(e=>({text:e.textContent?.trim(),...describe(e)})),images:document.images.length,visibleBrokenImages:[...document.images].filter(e=>{const r=e.getBoundingClientRect();return e.complete&&e.naturalWidth===0&&r.top<innerHeight&&r.bottom>0&&r.left<innerWidth&&r.right>0;}).map(e=>e.currentSrc||e.src),documentHeight:document.documentElement.scrollHeight};
           });
           report.push({label,route,mode,status,metrics,failed:[...failed],errors});
         }catch(e){report.push({label,route,mode,status,error:String(e.message),failed:[...failed],errors});}

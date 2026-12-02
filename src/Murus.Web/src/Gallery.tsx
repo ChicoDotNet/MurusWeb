@@ -42,8 +42,8 @@ export function Gallery({home=false}:{home?:boolean}){
   const groups=groupGallery(source);
   return <section id="galeria" className="section"><Heading className="section-label">Galería</Heading><p>Nuestros Proyectos</p>
     {groups.map(g=><article className="gallery-category" key={g.name}><h3>{g.name}</h3>
-      <EditorialBlocks blocks={g.blocks} context={g.name} headingLevel={4}/>
-      {g.projects.map(p=><section className="gallery-project" key={p.name}><h4>{p.name}</h4><EditorialBlocks blocks={p.blocks} context={p.name} headingLevel={5}/></section>)}
+      <EditorialBlocks blocks={g.blocks} context={g.name} headingLevel={4} carousel/>
+      {g.projects.map(p=><section className="gallery-project" key={p.name}><h4>{p.name}</h4><EditorialBlocks blocks={p.blocks} context={p.name} headingLevel={5} carousel/></section>)}
       {!g.projects.length&&projects[g.name]?.map(name=><h4 key={name}>{name}</h4>)}
     </article>)}
   </section>;

@@ -44,7 +44,8 @@ app.Use(async (context, next) =>
     if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
     await next();
 });
-app.UseDefaultFiles();
+// Serve static files before route selection; clean HTML paths are explicit below.
+
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
@@ -53,8 +54,21 @@ app.UseStaticFiles(new StaticFileOptions
             context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
     }
 });
+app.UseRouting();
 app.UseRateLimiter();
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+var release = "unknown";
+var receipt = Path.Combine(app.Environment.ContentRootPath, "build-verification.json");
+if (File.Exists(receipt))
+{
+    using var metadata = System.Text.Json.JsonDocument.Parse(File.ReadAllText(receipt));
+    if (metadata.RootElement.TryGetProperty("commit", out var commit) && commit.ValueKind == System.Text.Json.JsonValueKind.String)
+        release = commit.GetString() ?? "unknown";
+}
+app.MapGet("/health", (HttpContext context) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    return Results.Ok(new { status = "ok", release });
+});
 app.MapGet("/api/config", () => Results.Ok(new { leadCaptureEnabled = enabled, privacyNoticeVersion = enabled ? noticeVersion : "" }));
 app.MapGet("/api/public-capabilities", () => Results.Ok(new { leadCaptureEnabled = enabled, privacyNoticeVersion = enabled ? noticeVersion : "", attachmentsEnabled = false }));
 app.MapPost("/api/leads", async (LeadRequest request, HttpContext context, ILogger<Program> logger, CancellationToken ct) =>
@@ -90,6 +104,7 @@ foreach (var route in new[] { "/", "/servicios/", "/blog/", "/galeria/", "/conta
     {
         if (!File.Exists(html)) return Results.NotFound();
         context.Response.Headers.CacheControl = "no-cache";
+        context.Response.Headers["X-Murus-Release"] = release;
         return Results.File(html, "text/html; charset=utf-8");
     });
 }

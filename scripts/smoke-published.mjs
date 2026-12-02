@@ -33,6 +33,8 @@ try{
     assert.match(response.headers.get('x-robots-tag')??'',/noindex/i,route);
     const html=await response.text();
     assert.match(html,/<h1(?:\s|>)/i,route);
+    assert.doesNotMatch(html,/<title>Página no encontrada/i,route);
+    assert.match(html,/<link rel="canonical" href="https:\/\/murus-studio\.com\//i,route);
     const head=await request(route,{method:'HEAD'});
     assert.equal(head.status,200,'HEAD '+route);
     console.log('GET and HEAD 200',route);
@@ -47,7 +49,7 @@ try{
   assert.equal((await config.json()).leadCaptureEnabled,false);
   const missing=await request('/qa-route-not-found/');
   assert.equal(missing.status,404);
-  await missing.text();
+  assert.match(await missing.text(),/<title>Página no encontrada/i);
   console.log('Published .NET smoke passed (local, Blob disabled).');
 }catch(e){console.error(log);throw e;}
 finally{child.kill();}

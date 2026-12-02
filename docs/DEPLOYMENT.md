@@ -40,3 +40,5 @@ Antes de empaquetar: `./scripts/Test-Scripts.ps1`, luego `./scripts/Build.ps1 -S
 ## Turno 6: staging real
 
 Se cargaron y validaron 2553 blobs. No repetir transferencia. Azure CLI reportó timeout de arranque, pero API respondió OK. /index.html funciona mientras las rutas limpias devolvieron 404 en consulta externa. Hotfix mapea rutas GET/HEAD y prueba ejecutable publicado antes de empaquetar. Tras pull y build con -UseBlobMedia, subir sólo nuevo murus-preview.zip. Conservar paquete previo para rollback; verificar hash. No cambiar configuración general, DNS, roles ni plan. Revisar logs startup si sigue timeout. Ejecutar node scripts/Compare-Deployed.mjs desde equipo local una vez que las rutas respondan, exportar evidencia con Export-QA.ps1.
+
+Turno 7: después del paquete nuevo comprobar /health devuelve release igual a git HEAD del build; las rutas limpias deben responder 200, header X-Murus-Release, título correcto. Si release desconocido/incorrecto, comprobar paquete y logs antes de reintentar. No resubir medios ni cambiar configuración. Comparar con node scripts/Compare-Deployed.mjs y exportar QA sólo tras confirmar release.

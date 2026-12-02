@@ -15,7 +15,7 @@ function splitSections(blocks:Block[]){
 export function Services({home=false}:{home?:boolean}){
   const Heading=home?'h2':'h1';
   const groups=splitSections(sourcePage('/servicios/')?.blocks??[]);
-  return <section id="servicios" className="section"><Heading className="section-label">¿Qué hacemos?</Heading>
+  return <section id="servicios" className="section"><Heading className="section-label">{home?'Servicios':'¿Qué hacemos?'}</Heading>
     {groups.some(g=>g.title)?groups.filter(g=>g.title).map(g=><article className="editorial-section" key={g.title}><h3>{g.title}</h3><EditorialBlocks blocks={g.blocks} context={g.title} headingLevel={4}/></article>):<><h3>Diseño arquitectónico</h3><h3>Museografía</h3><h3>Infografía arquitectónica</h3></>}
     {home&&<a className="section-link" href="/servicios/">Ver servicios</a>}
   </section>;

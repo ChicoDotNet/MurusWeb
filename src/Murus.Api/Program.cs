@@ -81,6 +81,18 @@ app.MapPost("/api/leads", async (LeadRequest request, HttpContext context, ILogg
         return Results.Problem(statusCode: 503, title: "No se pudo guardar el contacto. Intenta de nuevo.");
     }
 }).RequireRateLimiting("leads");
+// Explicit routes avoid the fallback endpoint preempting DefaultFilesMiddleware.
+foreach (var route in new[] { "/", "/servicios/", "/blog/", "/galeria/", "/contacto/", "/privacidad/" })
+{
+    var relative = route.Trim('/').Replace('/', Path.DirectorySeparatorChar);
+    var html = Path.Combine(app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"), relative, "index.html");
+    app.MapMethods(route, ["GET", "HEAD"], (HttpContext context) =>
+    {
+        if (!File.Exists(html)) return Results.NotFound();
+        context.Response.Headers.CacheControl = "no-cache";
+        return Results.File(html, "text/html; charset=utf-8");
+    });
+}
 MediaEndpoints.Map(app);
 app.MapFallback(async context =>
 {

@@ -14,3 +14,5 @@ Evidencia turno 3: ver QA-TURNO3.md. Captura y optimización confirmadas por man
 Turno 4: se inspeccionó murus-qa-turno3.zip y se registró evidencia en QA-TURNO4.md. 25/26 pruebas aprobadas; no confundir E2E mock con persistencia Azure. El test XML fue corregido, falta reejecución.
 
 Turno 5: 28/28 aprobadas en evidencia previa; se agregó Test-Scripts.ps1 para validar sintaxis de todos los scripts sin ejecutarlos. La corrección del empaquetado aún debe ejecutarse localmente. Ver QA-TURNO5.md.
+
+Turno 6: evidencia real de staging registrada en STATUS.md. Smoke de ejecutable .NET publicado antes de build receipt cubre 6 rutas GET/HEAD, sitemap/robots/llms, API config y 404. No prueba Blob real (deshabilitado localmente). Comparación secuencial de staging vs original: node scripts/Compare-Deployed.mjs; no reemplaza Lighthouse ni QA integral.

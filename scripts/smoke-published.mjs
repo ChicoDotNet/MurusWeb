@@ -1,0 +1,53 @@
+// Test the actual published ASP.NET Core executable, not Vite's preview router.
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { resolve } from 'node:path';
+import assert from 'node:assert/strict';
+
+const root=resolve(process.argv[2]??'artifacts/publish');
+const probe=createServer();
+probe.listen(0,'127.0.0.1');
+await once(probe,'listening');
+const port=probe.address().port;
+await new Promise((ok,fail)=>probe.close(e=>e?fail(e):ok()));
+const origin='http://127.0.0.1:'+port;
+const child=spawn('dotnet',['Murus.Api.dll'],{cwd:root,env:{...process.env,ASPNETCORE_URLS:origin,ASPNETCORE_ENVIRONMENT:'Production',DOTNET_ENVIRONMENT:'Production',Media__UseBlobStorage:'false',Leads__Enabled:'false',Site__AllowIndexing:'false'},stdio:['ignore','pipe','pipe']});
+let log='',spawnError;
+child.on('error',e=>{spawnError=e;});
+for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{log=(log+b.toString()).slice(-16000);});
+const request=(route,options={})=>fetch(origin+route,{...options,signal:AbortSignal.timeout(5000)});
+try{
+  let ready=false;
+  for(let i=0;i<60;i++){
+    if(spawnError)throw spawnError;
+    if(child.exitCode!==null)throw Error('API exited before readiness');
+    try{const r=await request('/health');if(r.ok&&(await r.json()).status==='ok'){ready=true;break;}}catch{}
+    await new Promise(r=>setTimeout(r,500));
+  }
+  assert.ok(ready,'Published API did not become ready');
+  for(const route of ['/','/servicios/','/blog/','/galeria/','/contacto/','/privacidad/']){
+    const response=await request(route);
+    assert.equal(response.status,200,route);
+    assert.match(response.headers.get('content-type')??'',/text\/html/i,route);
+    assert.match(response.headers.get('x-robots-tag')??'',/noindex/i,route);
+    const html=await response.text();
+    assert.match(html,/<h1(?:\s|>)/i,route);
+    const head=await request(route,{method:'HEAD'});
+    assert.equal(head.status,200,'HEAD '+route);
+    console.log('GET and HEAD 200',route);
+  }
+  for(const route of ['/sitemap.xml','/robots.txt','/llms.txt']){
+    const response=await request(route);
+    assert.equal(response.status,200,route);
+    await response.text();
+  }
+  const config=await request('/api/config');
+  assert.equal(config.status,200);
+  assert.equal((await config.json()).leadCaptureEnabled,false);
+  const missing=await request('/qa-route-not-found/');
+  assert.equal(missing.status,404);
+  await missing.text();
+  console.log('Published .NET smoke passed (local, Blob disabled).');
+}catch(e){console.error(log);throw e;}
+finally{child.kill();}

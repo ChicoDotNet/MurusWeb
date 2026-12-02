@@ -31,10 +31,14 @@ export function App({path}:{path:string}){
     <a className="skip" href="#content">Ir al contenido</a>
     <header id="inicio" className={home?'hero':'subheader'}>
       {background&&<ResponsiveImage block={background} hero/>}
-      <div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}}/>:<>MURUS <span>studio</span></>}</a>{home&&<h1 className="visually-hidden">Murus Studio — Visualización, diseño y construcción virtual</h1>}</div>
+      <div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}}/>:<>MURUS <span>studio</span></>}</a></div>
     </header>
     <Navigation home={home} path={p}/>
     <main id="content" tabIndex={-1}>
+      {home&&<section className="section home-intro" aria-labelledby="home-intro-title">
+        <h1 id="home-intro-title">Diseño y construcción virtual</h1>
+        {sourcePage('/')?.blocks.filter(b=>b.kind==='p'&&b.text?.trim().startsWith('Brindar')).slice(0,1).map((b,i)=><p key={i}>{b.text}</p>)}
+      </section>}
       {!home&&cover&&<div className="section-cover"><ResponsiveImage block={cover} hero/></div>}
       {!home&&(p==='/privacidad/'||!meta.known)&&<h1 className="page-title">{p==='/privacidad/'?'Aviso de privacidad':'Página no encontrada'}</h1>}
       {(home||p==='/servicios/')&&<Services home={home}/>}

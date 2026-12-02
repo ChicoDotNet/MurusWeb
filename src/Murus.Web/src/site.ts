@@ -7,6 +7,8 @@ export const nav = [
   { id:'contacto', label:'Contacto', route:'/contacto/' }
 ] as const;
 export function normalizePath(path: string): string {
+  // Direct static HTML URLs represent the same route, including hydration.
+  path=path.replace(/\/index\.html$/i,'/');
   return '/' + path.split('/').filter(Boolean).join('/') + (path.split('/').filter(Boolean).length ? '/' : '');
 }
 export function pageMeta(path: string) {

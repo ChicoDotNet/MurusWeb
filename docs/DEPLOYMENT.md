@@ -36,3 +36,7 @@ Preflight: `./scripts/Provision-Azure.ps1 -SubscriptionId $sub`; revisar plan CP
 ## Hotfix turno 5
 
 Antes de empaquetar: `./scripts/Test-Scripts.ps1`, luego `./scripts/Build.ps1 -SkipInstall -UseBlobMedia` y `./scripts/Package.ps1`. El recibo build-verification.json requiere medios verificados y commit HEAD vigente. No empaquetar si el build falla; no reutilizar ZIP anterior. Los scripts corregidos todavía no se ejecutaron en Azure.
+
+## Turno 6: staging real
+
+Se cargaron y validaron 2553 blobs. No repetir transferencia. Azure CLI reportó timeout de arranque, pero API respondió OK. /index.html funciona mientras las rutas limpias devolvieron 404 en consulta externa. Hotfix mapea rutas GET/HEAD y prueba ejecutable publicado antes de empaquetar. Tras pull y build con -UseBlobMedia, subir sólo nuevo murus-preview.zip. Conservar paquete previo para rollback; verificar hash. No cambiar configuración general, DNS, roles ni plan. Revisar logs startup si sigue timeout. Ejecutar node scripts/Compare-Deployed.mjs desde equipo local una vez que las rutas respondan, exportar evidencia con Export-QA.ps1.

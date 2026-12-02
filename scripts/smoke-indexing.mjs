@@ -3,6 +3,7 @@
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createServer} from 'node:net';
+import {request as httpRequest} from 'node:http';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 const root=resolve(process.argv[2]??'artifacts/publish');
@@ -15,7 +16,18 @@ for(const allowed of [false,true]){
   let log='',spawnError;
   child.on('error',e=>spawnError=e);
   for(const stream of [child.stdout,child.stderr])stream.on('data',b=>log=(log+b.toString()).slice(-16000));
-  const request=(path,host='murus-studio.azurewebsites.net')=>fetch(origin+path,{headers:{host},signal:AbortSignal.timeout(5000)});
+  // Fetch may ignore custom Host; the low-level client preserves it.
+  const request=(path,host='murus-studio.azurewebsites.net')=>new Promise((resolve,reject)=>{
+    const req=httpRequest(origin+path,{headers:{Host:host},timeout:5000},res=>{
+      const chunks=[];
+      res.on('data',chunk=>chunks.push(chunk));
+      res.on('error',reject);
+      res.on('end',()=>resolve(new Response(Buffer.concat(chunks),{status:res.statusCode,headers:res.headers})));
+    });
+    req.on('timeout',()=>req.destroy(Error('QA request timed out')));
+    req.on('error',reject);
+    req.end();
+  });
   try{
     let ready=false;
     for(let i=0;i<60;i++){
@@ -53,5 +65,5 @@ for(const allowed of [false,true]){
     await missing.text();
     console.log('Indexing and privacy runtime policy PASS; Azure host allowed:',allowed,'; no submissions made');
   }catch(e){console.error(log);throw e;}
-  finally{child.kill();await once(child,'exit').catch(()=>{});}
+  finally{if(child.exitCode===null&&child.signalCode===null){child.kill();await once(child,'exit').catch(()=>{});}}
 }

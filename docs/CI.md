@@ -31,3 +31,5 @@ Turno16: Motion reference aprobado run 46923057425 y CI 46923434361 (45/45). Cal
 Turno17: CI 53/53 aprobado. Workflow Acceptance audit se activa al cambiar receipt/script/workflow, bloquea antes de auditar si el release no es el fijado, se reejecuta tras deploy. No necesita dispatch en main, OIDC ni permisos de escritura. Conserva reportes vinculados al release de staging antes/después; auditorías secuenciales. Ver QA-TURNO17.md.
 
 Turno18: smoke-indexing.mjs valida hosts, canonical, privacidad y configuración con identidad sintética sin escribir Table. Staging smoke parametrizable para demo pública. No reutilizar auditoría fijada a otro SHA.
+
+Turno18: Partial delivery audit (read-only) exige GITHUB_SHA publicado y Azure indexable; reejecutar después de despliegue/configuración. Test-Staging verifica estado observado de leads y versión del aviso si activo; no envía formularios. Comparación Lighthouse/visual guarda evidencia.

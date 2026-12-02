@@ -12,7 +12,7 @@ await once(probe,'listening');
 const port=probe.address().port;
 await new Promise((ok,fail)=>probe.close(e=>e?fail(e):ok()));
 const origin='http://127.0.0.1:'+port;
-const child=spawn('dotnet',['Murus.Api.dll'],{cwd:root,env:{...process.env,ASPNETCORE_URLS:origin,ASPNETCORE_ENVIRONMENT:'Production',DOTNET_ENVIRONMENT:'Production',Media__UseBlobStorage:'false',Leads__Enabled:'false',Site__AllowIndexing:'false'},stdio:['ignore','pipe','pipe']});
+const child=spawn('dotnet',['Murus.Api.dll'],{cwd:root,env:{...process.env,ASPNETCORE_URLS:origin,ASPNETCORE_ENVIRONMENT:'Production',DOTNET_ENVIRONMENT:'Production',Media__UseBlobStorage:'false',Leads__Enabled:'false',Leads__NoticeApproved:'false',Leads__ResponsibleName:'',Site__AllowIndexing:'false',Site__AllowAzureHostIndexing:'false'},stdio:['ignore','pipe','pipe']});
 let log='',spawnError;
 child.on('error',e=>{spawnError=e;});
 for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{log=(log+b.toString()).slice(-16000);});

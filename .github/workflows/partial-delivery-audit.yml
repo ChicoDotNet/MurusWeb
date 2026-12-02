@@ -1,0 +1,66 @@
+name: Partial delivery audit (read-only)
+on:
+  push:
+    branches: ['features/migration/dev']
+    paths:
+      - '.github/workflows/partial-delivery-audit.yml'
+      - 'scripts/Audit-PartialDelivery.ps1'
+permissions:
+  contents: read
+concurrency:
+  group: murus-partial-delivery-audit
+  cancel-in-progress: true
+jobs:
+  audit:
+    if: github.repository == 'ChicoDotNet/MurusWeb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact event commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "::error::Invalid event commit"; exit 1 ;;
+          esac
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "::error::Unsupported commit length"; exit 1 ;;
+          esac
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          actual=$(git rev-parse HEAD)
+          test "$actual" = "$GITHUB_SHA" || { echo "::error::Exact event commit unavailable"; exit 1; }
+          git rev-parse --show-object-format
+          echo "Verified $actual"
+      - name: Verify exact release and crawl configuration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $health=Invoke-RestMethod 'https://murus-studio.azurewebsites.net/health' -TimeoutSec 60
+          if($health.status -ne 'ok' -or $health.release -ne $env:GITHUB_SHA){throw 'Deploy this exact CI-approved release before rerunning the audit.'}
+          $home=Invoke-WebRequest 'https://murus-studio.azurewebsites.net/' -TimeoutSec 60
+          if("$($home.Headers['X-Robots-Tag'])" -match 'noindex'){throw 'Azure indexing switch is not enabled.'}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - run: npx playwright install --with-deps chromium
+      - name: Compare original and partial delivery
+        run: pwsh -NoProfile -File scripts/Audit-PartialDelivery.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: partial-delivery-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/partial-delivery.json
+            artifacts/staging-smoke.json
+            artifacts/deployed-comparison/
+            artifacts/lighthouse/
+          if-no-files-found: ignore
+          retention-days: 7

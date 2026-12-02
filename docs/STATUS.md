@@ -1,3 +1,5 @@
 # Estado — turno 9 (2026-12-01 local)
 
 Usuario confirma pruebas turno8 pasaron; staging release 90538dc6ee1c confirmado, home/privacidad accesibles, config false y LCE ok. Aún no se recibió evidencia Lighthouse/almacenamiento del turno8. Nuevo lote I13-I15: separación de datos por ruta con JSON inmutable, SSR sin JS, gate de bundle, pruebas nuevas, iconos contacto originales, prioridades imágenes, CSP/HSTS y metadatos OG/breadcrumb. Test-Staging verifica caché/datos/headers. Informe release-readiness y runbook I16 preparados (sin autorizar corte). Ver QA-TURNO9.md y RELEASE-ACCEPTANCE.md. No se ejecutó build nuevo ni se modificó Azure. Siguiente: pull, Prepare-Release.ps1, subir ZIP versionado, despliegue único, Audit-Staging.ps1, adjuntar artifacts/murus-qa-turno9.zip y salida de probe real si aún no hecho. Aceptación humana, aviso, Lighthouse real, monitorización, DNS y corte pendientes. Mantener formulario e indexación deshabilitados; no resubir medios.
+
+Última revisión: noindex por host, canonicalización de rutas sin barra, informe QA vinculado al SHA. Candidato listo para compilación local; no confundir con pruebas nuevas aprobadas.

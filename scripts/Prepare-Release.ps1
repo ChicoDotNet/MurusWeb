@@ -19,6 +19,7 @@ function Step([string]$Name,[scriptblock]$Action){
     }
 }
 Push-Location $root
+$qaRelease=(& git rev-parse HEAD).Trim()
 try {
     # Delete only stale output of this preparation, not source captures or media.
     foreach($name in @('powershell-syntax','frontend-unit','dotnet-test','publish-and-smoke','browser-e2e','package','summary')){
@@ -42,6 +43,8 @@ try {
 } finally {
     ConvertTo-Json -InputObject @($results.ToArray()) -Depth 5 |
         Set-Content -LiteralPath (Join-Path $logs 'summary.json') -Encoding utf8
+    @{release=$qaRelease;generatedAt=[DateTimeOffset]::UtcNow.ToString('o');results=@($results.ToArray())} |
+        ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $logs 'release-qa.json') -Encoding utf8
     & (Join-Path $PSScriptRoot 'Export-QA.ps1') -Output (Join-Path $root 'artifacts/murus-qa-turno9.zip')
     Pop-Location
 }

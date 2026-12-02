@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const read=async file=>{try{return JSON.parse((await readFile(file,'utf8')).replace(/^\uFEFF/,''));}catch{return null;}};
 const [smoke,qa,lighthouse,visual,notice]=await Promise.all([
- 'artifacts/staging-smoke.json','artifacts/qa-logs/summary.json','artifacts/lighthouse/summary.json','artifacts/deployed-comparison/report.json','src/Murus.Web/src/privacy-notice.json'
+ 'artifacts/staging-smoke.json','artifacts/qa-logs/release-qa.json','artifacts/lighthouse/summary.json','artifacts/deployed-comparison/report.json','src/Murus.Web/src/privacy-notice.json'
 ].map(read));
 const expected=['home','servicios','blog','galeria','contacto'];
 const measurements=lighthouse?.reports??[];
@@ -14,7 +14,7 @@ const full=expected.every(p=>['desktop','mobile'].every(d=>valid('candidate',p,d
 const misses=candidates.filter(r=>r.performance<95||r.accessibility<100||r.bestPractices<100||((r.crawlBlocked?r.seoWithoutCrawl:r.seo)??0)<100||!Number.isFinite(r.lcpMs)||r.lcpMs>2500||!Number.isFinite(r.cls)||r.cls>0.1);
 const checks=[
  {name:'Expected release served',pass:smoke?.release===head},
- {name:'Local QA passed',pass:Array.isArray(qa)&&qa.length>=6&&qa.every(r=>r.exitCode===0)},
+ {name:'Local QA passed',pass:qa?.release===head&&Array.isArray(qa.results)&&qa.results.length===6&&qa.results.every(r=>r.exitCode===0)},
  {name:'All 20 Lighthouse reports',pass:full},
  {name:'Candidate Lighthouse and lab budgets',pass:full&&misses.length===0},
  {name:'Visual comparison HTTP and browser errors',pass:Array.isArray(visual)&&visual.filter(r=>r.label==='candidate').length===10&&visual.filter(r=>r.label==='candidate').every(r=>r.status===200&&!r.error&&!r.errors?.length&&!r.failed?.length&&!r.metrics?.visibleBrokenImages?.length)},

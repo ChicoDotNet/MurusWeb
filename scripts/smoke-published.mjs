@@ -49,6 +49,11 @@ try{
     assert.equal(redirect.status,301,alias);
     assert.equal(redirect.headers.get('location'),alias.replace('index.html',''),alias);
   }
+  for(const alias of ['/servicios','/blog','/galeria','/contacto','/privacidad']){
+    const redirect=await request(alias+'?qa=1',{redirect:'manual'});
+    assert.equal(redirect.status,301,alias);
+    assert.equal(redirect.headers.get('location'),alias+'/?qa=1',alias);
+  }
   const config=await request('/api/config');
   assert.equal(config.status,200);
   assert.equal((await config.json()).leadCaptureEnabled,false);

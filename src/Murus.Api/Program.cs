@@ -56,6 +56,7 @@ app.Use(async (context, next) =>
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["X-Frame-Options"] = "DENY";
     if (!app.Configuration.GetValue<bool>("Site:AllowIndexing") ||
+        !new[] { "murus-studio.com", "www.murus-studio.com" }.Contains(context.Request.Host.Host, StringComparer.OrdinalIgnoreCase) ||
         context.Request.Path.StartsWithSegments("/privacidad") || context.Request.Path.StartsWithSegments("/404.html"))
         context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
     if (context.Request.Path.StartsWithSegments("/api")) context.Response.Headers.CacheControl = "no-store";
@@ -73,6 +74,12 @@ app.Use(async (context, next) =>
         new[] { "/index.html", "/servicios/index.html", "/blog/index.html", "/galeria/index.html", "/contacto/index.html", "/privacidad/index.html" }.Contains(path, StringComparer.OrdinalIgnoreCase))
     {
         context.Response.Redirect(path[..^10] + context.Request.QueryString.Value, permanent: true);
+        return;
+    }
+    if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
+        new[] { "/servicios", "/blog", "/galeria", "/contacto", "/privacidad" }.Contains(path, StringComparer.Ordinal))
+    {
+        context.Response.Redirect(path + "/" + context.Request.QueryString.Value, permanent: true);
         return;
     }
     await next();

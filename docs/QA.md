@@ -30,3 +30,5 @@ Turno10: log del usuario acredita 37/38 pruebas, fallo video y CS8602. Se corrig
 Turno12: CI frontend/backend verdes, OIDC y restore reales aprobados; fallo de infraestructura Playwright/Ubuntu 26.04. Fijado runner 24.04. Baseline público paralelo separado del candidato; resultados vinculados al release desplegado. Esperar resultados reales antes de ajustar puntajes.
 
 Turno13: 39/39 pruebas y 10 mediciones locales, ver QA-TURNO13.md. Corregidos favicon 404, menú móvil SSR con CLS y nombre accesible del video. Nuevo test estabilidad durante hidratación. Revisar resultados del nuevo run antes de publicar.
+
+Turno14: resultados 40/40, CLS0, A/BP100, diagnóstico SEO100, P móvil96.4 desktop99.4; ver QA-TURNO14.md. Optimización de portada con gate de preload y resumen de misses por ruta; nuevo CI pendiente. Baseline público verde no es candidato desplegado.

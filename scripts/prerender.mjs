@@ -28,6 +28,10 @@ const iconLink=logoAsset?.local?'<link rel="icon" href="/favicon.ico" sizes="48x
 for(const route of [...routes,'/404/']){
   const meta=pageMeta(route);
   const cover=sourceMedia(coverReferences[route]??coverReferences['/']);
+  // Match the critical image's actual srcset/sizes in ResponsiveImage, avoiding double downloads.
+  const primary=cover;
+  const variants=(primary?.variants??[]).filter(v=>v.width>0);
+  const preload=primary?.local?'<link rel="preload" as="image" fetchpriority="high"'+(variants.length?' imagesrcset="'+escape(variants.map(v=>v.local+' '+v.width+'w').join(', '))+'" imagesizes="100vw"':' href="'+escape(primary.local)+'"')+'>':'';
   const logo=sourceMedia(logoReference);
   const schema = {'@context':'https://schema.org','@type':'Organization',name:'Murus Studio',url:origin,description:meta.description,telephone:'+52 55 8661 2225',email:'proyectos@murus-studio.com',address:{'@type':'PostalAddress',streetAddress:'Plaza Melchor Ocampo 30, Int. 5',addressLocality:'Cuauhtémoc',addressRegion:'Ciudad de México',postalCode:'06500',addressCountry:'MX'}};
   if(logo?.local)schema.logo=origin+logo.local;
@@ -40,7 +44,7 @@ for(const route of [...routes,'/404/']){
   const contentFile='content-'+createHash('sha256').update(data).digest('hex').slice(0,24)+'.json';
   await writeFile(path.join(dist,'assets',contentFile),data);
   const routeData='<meta name="murus-render-data" content="/assets/'+contentFile+'">';
-  const html=template.replace('<title>Murus Studio</title>','<title>'+escape(meta.title)+'</title>').replace('<!--head-->',()=>fontPreload+iconLink+head+social+routeData).replace('<!--app-->',()=>render(route));
+  const html=template.replace('<title>Murus Studio</title>','<title>'+escape(meta.title)+'</title>').replace('<!--head-->',()=>preload+fontPreload+iconLink+head+social+routeData).replace('<!--app-->',()=>render(route));
   if(route==='/404/'){await writeFile(path.join(dist,'404.html'),html);continue;}
   const folder=path.join(dist,route.replace(/^\//,''));
   await mkdir(folder,{recursive:true});await writeFile(path.join(folder,'index.html'),html);

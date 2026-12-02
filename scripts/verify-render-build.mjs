@@ -13,6 +13,18 @@ for(const route of routes){
   const html=await readFile(join(dist,route==='/404/'?'404.html':route.slice(1)+'index.html'),'utf8');
   assert.match(html,/<link rel="icon" href="\/favicon\.ico"/);
   assert.match(html,/<link rel="preload" href="\/assets\/libre-franklin-latin-wght-normal-/);
+  const primary=html.match(/<img[^>]+fetchPriority="high"[^>]*>/i)?.[0];
+  assert.ok(primary,'Missing high-priority primary image: '+route);
+  const preload=html.match(/<link rel="preload" as="image"[^>]*>/)?.[0];
+  assert.ok(preload,'Missing image preload: '+route);
+  const srcset=primary.match(/\bsrcSet="([^"]+)"/i)?.[1];
+  if(srcset){
+    assert.ok(preload.includes('imagesrcset="'+srcset+'"'),'Responsive preload must match rendered image: '+route);
+    assert.ok(preload.includes('imagesizes="100vw"'));
+  }else{
+    const src=primary.match(/\bsrc="([^"]+)"/i)?.[1];
+    assert.ok(src&&preload.includes('href="'+src+'"'),'Preload must match image: '+route);
+  }
   const file=html.match(/name="murus-render-data" content="\/assets\/(content-[a-f0-9]{24}\.json)"/)?.[1];
   assert.ok(file,'Missing hydration data: '+route);
   const data=await readFile(join(dist,'assets',file),'utf8');

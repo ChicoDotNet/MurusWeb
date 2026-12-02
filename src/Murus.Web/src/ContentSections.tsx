@@ -37,7 +37,7 @@ export function About({home=false}:{home?:boolean}){
     {intro.length?<EditorialBlocks blocks={intro}/>:<p>MURUS es un estudio fundado en Ciudad de México en el año 2012, especializado en la práctica de proyección arquitectónica.</p>}
     <ul className="team">{team.map(person=>{
       const photo=person.image?sourceMedia('https://murus-studio.com/wp-content/uploads/'+person.image):undefined;
-      return <li key={person.name}>{photo&&<ResponsiveImage block={{...photo,alt:person.name}}/>}<Subheading>{person.name}</Subheading><p>{person.profession}</p><p>{person.role}</p></li>;
+      return <li key={person.name}>{photo&&<ResponsiveImage block={{...photo,alt:person.name}} sizes="(max-width: 767px) 190px, 170px" lowPriority/>}<Subheading>{person.name}</Subheading><p>{person.profession}</p><p>{person.role}</p></li>;
     })}</ul>
     {groups.filter(g=>g.title).map(g=><article className="editorial-section" key={g.title}><Subheading>{g.title}</Subheading><EditorialBlocks blocks={g.blocks} context={g.title} headingLevel={home?4:3}/></article>)}
     {home&&<a className="section-link" href="/blog/">Conoce al equipo</a>}

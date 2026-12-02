@@ -54,3 +54,5 @@ Atajo turno 8: después de desplegar, desde Windows `./scripts/Audit-Staging.ps1
 El flujo sigue siendo Prepare-Release.ps1 → subir sólo ZIP versionado → deploy → Audit-Staging.ps1. Evidencia nueva en artifacts/murus-qa-turno9.zip y release-readiness.json. Datos de hidratación por ruta se publican en /assets/content-<hash>.json con caché inmutable; prueba obligatoria de build y smoke. Ver RELEASE-ACCEPTANCE.md antes de cualquier corte. Sin modificación de DNS, plan, Blob ni activación de leads.
 
 Turno10: CI paralelo documentado en CI.md; bootstrap de identidad federada y snapshot privado único. No habilitar despliegue automático. Mantener Prepare-Release local como fallback hasta que CI esté verificado.
+
+Turno14: obtener ZIP+SHA de Actions run 46837342678 artifact 15583034549 (o posterior verde). Descomprimir contenedor de artefacto, subir sólo ZIP interno y su sidecar; verificar SHA-256, publicar exclusivamente Murus y comprobar release /health. Auditoría comparativa real después de deploy. No activar indexación ni formulario.

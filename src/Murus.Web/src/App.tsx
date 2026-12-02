@@ -41,8 +41,8 @@ export function App({path}:{path:string}){
   return <div className={home?'site home-page':'site inner-page'}>
     <a className="skip" href="#content">Ir al contenido</a>
     <header id="inicio" className={home?'hero':'subheader'}>
-      {background&&<ResponsiveImage block={background} hero priority={home}/>}
-      <div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}} eager sizes="(max-width: 767px) 214px, 322px"/>:<>MURUS <span>studio</span></>}</a>{home&&<h1 className="visually-hidden">Murus Studio — Diseño y construcción virtual</h1>}</div>
+      {background&&<ResponsiveImage block={background} hero priority={home||!cover} lowPriority={!home&&!!cover}/>}
+      {home&&<div className="hero-title"><a href="/" className="wordmark" aria-label="Murus Studio, inicio">{logo?<ResponsiveImage block={{...logo,alt:'Murus Studio'}} eager sizes="(max-width: 767px) 214px, 322px"/>:<>MURUS <span>studio</span></>}</a>{home&&<h1 className="visually-hidden">Murus Studio — Diseño y construcción virtual</h1>}</div>}
     </header>
     <Navigation home={home} path={p}/>
     <main id="content" tabIndex={-1}>

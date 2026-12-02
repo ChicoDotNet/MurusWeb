@@ -15,10 +15,10 @@ P pendiente; E en curso (implementación parcial o evidencia pendiente); V verif
 | I09 | API leads, dominio y pruebas | E: 4/4 unit tests y build aprobados; API/persistencia real pendiente |
 | I10 | Formulario, seguridad, validación, privacidad | E: E2E mock aprobado; API real y aviso pendientes |
 | I11 | Blob/Table/telemetría Azure | E: Table y Blob delivery privado/RBAC/packaging implementados, telemetría y smoke real pendientes |
-| I12 | Staging en Azure | E: preflight/deploy/packaging Blob y smoke escritos, staging no ejecutado |
-| I13 | Rendimiento multimedia | E: assets-check aprobado, 48.04% reducción por manifiesto; bundle optimización nueva, Lighthouse pendiente |
+| I12 | Staging en Azure | E: hotfix sintaxis build/deploy y recibo de build; staging no ejecutado |
+| I13 | Rendimiento multimedia | E: assets-check aprobado, 48.04% reducción por manifiesto; bundle reducido 57.23% (39.95% gzip); Lighthouse pendiente |
 | I14 | SEO, HTML estático, datos estructurados, rastreo IA | E: prerender, sitemap, Organization, llms.txt; falta verificación |
-| I15 | QA acumulativo, accesibilidad y comparación | E: 25/26 pruebas aprobadas, fallo XML corregido; revalidar, Lighthouse/axe |
+| I15 | QA acumulativo, accesibilidad y comparación | E: 28/28 aprobadas en QA turno 4, validación sintaxis nueva y Lighthouse/axe pendientes |
 | I16 | Publicación DNS/HTTPS, rollback y entrega | P |
 
-QA turno 3 ejecutado por usuario; ver QA-TURNO4.md. No declarar cumplimiento sin evidencia.
+QA turno 4 ejecutado por usuario; ver QA-TURNO5.md. No declarar cumplimiento sin evidencia.

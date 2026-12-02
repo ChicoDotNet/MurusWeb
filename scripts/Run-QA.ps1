@@ -21,6 +21,7 @@ function Invoke-QAStep([string]$Name,[string]$Command,[string[]]$Arguments){
 }
 Push-Location $root
 try{
+    $syntax=Invoke-QAStep 'powershell-syntax' 'pwsh' @('-NoProfile','-File',(Join-Path $PSScriptRoot 'Test-Scripts.ps1'))
     $assets=Invoke-QAStep 'assets-check' 'npm' @('run','assets:check')
     $unit=Invoke-QAStep 'frontend-unit' 'npm' @('test')
     $build=Invoke-QAStep 'frontend-build' 'npm' @('run','build')
@@ -30,7 +31,7 @@ try{
         $api=Invoke-QAStep 'dotnet-build' 'dotnet' @('build','src/Murus.Api/Murus.Api.csproj','-c','Release')
     }
     $results | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $logs 'summary.json') -Encoding utf8
-    & (Join-Path $PSScriptRoot 'Export-QA.ps1') -Output (Join-Path $root 'artifacts/murus-qa-turno4.zip')
+    & (Join-Path $PSScriptRoot 'Export-QA.ps1') -Output (Join-Path $root 'artifacts/murus-qa-turno5.zip')
     $results | Format-Table -AutoSize | Out-Host
     if($results | Where-Object exitCode -ne 0){exit 1}
 }finally{Pop-Location}

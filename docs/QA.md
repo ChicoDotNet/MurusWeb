@@ -12,3 +12,5 @@
 Evidencia turno 3: ver QA-TURNO3.md. Captura y optimización confirmadas por manifiestos; no equivalen a ejecución de tests ni Lighthouse. Comparar candidato con mismas dimensiones 1440x900 y 390x844 y revisar toda la página.
 
 Turno 4: se inspeccionó murus-qa-turno3.zip y se registró evidencia en QA-TURNO4.md. 25/26 pruebas aprobadas; no confundir E2E mock con persistencia Azure. El test XML fue corregido, falta reejecución.
+
+Turno 5: 28/28 aprobadas en evidencia previa; se agregó Test-Scripts.ps1 para validar sintaxis de todos los scripts sin ejecutarlos. La corrección del empaquetado aún debe ejecutarse localmente. Ver QA-TURNO5.md.

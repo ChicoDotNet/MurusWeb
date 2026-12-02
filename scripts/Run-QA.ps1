@@ -31,7 +31,7 @@ try{
         $api=Invoke-QAStep 'dotnet-build' 'dotnet' @('build','src/Murus.Api/Murus.Api.csproj','-c','Release')
     }
     $results | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $logs 'summary.json') -Encoding utf8
-    & (Join-Path $PSScriptRoot 'Export-QA.ps1') -Output (Join-Path $root 'artifacts/murus-qa-turno5.zip')
+    & (Join-Path $PSScriptRoot 'Export-QA.ps1') -Output (Join-Path $root 'artifacts/murus-qa-turno8.zip')
     $results | Format-Table -AutoSize | Out-Host
     if($results | Where-Object exitCode -ne 0){exit 1}
 }finally{Pop-Location}

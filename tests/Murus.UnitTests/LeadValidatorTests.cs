@@ -28,6 +28,19 @@ public sealed class LeadValidatorTests
     [Fact]
     public void RejectsStaleNotice() => Assert.Contains("privacyAccepted", LeadValidator.Validate(Valid(), "v2").Keys);
 
+    /// <summary>Whitespace and malformed contact fields are rejected.</summary>
+    [Fact]
+    public void RejectsMalformedContact()
+    {
+        var invalid = new LeadRequest
+        {
+            RequestId = Guid.NewGuid(), Name = "  ", Email = "not-an-email", Phone = "12",
+            Message = "    ", PrivacyAccepted = true, PrivacyNoticeVersion = "v1", Website = "bot"
+        };
+        var errors = LeadValidator.Validate(invalid, "v1");
+        foreach (var key in new[] {"name", "email", "phone", "message", "website"}) Assert.Contains(key, errors.Keys);
+    }
+
     /// <summary>Normalization retains ID and converts the timestamp to UTC.</summary>
     [Fact]
     public void NormalizesTime()

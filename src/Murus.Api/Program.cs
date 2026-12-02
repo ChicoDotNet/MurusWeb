@@ -7,6 +7,13 @@ using Murus.Core;
 using Murus.Infrastructure;
 using Murus.Api;
 
+// Explicit operator-only mode; no listener or public lead intake is started.
+if (args is ["--verify-lead-storage"])
+{
+    await LeadStorageProbe.RunAsync(Environment.GetEnvironmentVariable("Leads__Storage__TableEndpoint"));
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 64 * 1024);
 builder.Services.AddProblemDetails();
@@ -21,11 +28,13 @@ builder.Services.AddRateLimiter(options =>
 });
 var tableEndpoint = builder.Configuration["Leads:Storage:TableEndpoint"];
 var noticeVersion = builder.Configuration["Leads:PrivacyNoticeVersion"] ?? "";
-var enabled = builder.Configuration.GetValue<bool>("Leads:Enabled");
-if (enabled && (string.IsNullOrWhiteSpace(noticeVersion) ||
-    !Uri.TryCreate(tableEndpoint, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
-    !uri.Host.EndsWith(".table.core.windows.net", StringComparison.OrdinalIgnoreCase)))
-    throw new InvalidOperationException("Lead capture requires an approved privacy notice version and an Azure Table HTTPS endpoint.");
+var requested = builder.Configuration.GetValue<bool>("Leads:Enabled");
+var noticePath = Path.Combine(builder.Environment.ContentRootPath, "privacy-notice.json");
+var approved = File.Exists(noticePath) && PrivacyApproval.Matches(File.ReadAllText(noticePath), noticeVersion);
+var enabled = requested && approved &&
+    Uri.TryCreate(tableEndpoint, UriKind.Absolute, out var uri) && uri.Scheme == "https" &&
+    uri.Host.Equals("lcemuruscommonst.table.core.windows.net", StringComparison.OrdinalIgnoreCase) &&
+    uri.AbsolutePath == "/" && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.UserInfo);
 if (enabled)
 {
     builder.Services.AddSingleton<ILeadStore>(_ => new AzureTableLeadStore(
@@ -33,6 +42,7 @@ if (enabled)
 }
 MediaEndpoints.Register(builder);
 var app = builder.Build();
+if (requested && !enabled) app.Logger.LogWarning("Lead capture remains disabled: approval or storage configuration is invalid.");
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.Use(async (context, next) =>
@@ -50,6 +60,18 @@ app.Use(async (context, next) =>
 
 // Compress text responses over HTTPS; image/video responses are already compressed.
 app.UseResponseCompression();
+app.Use(async (context, next) =>
+{
+    // Canonicalize only known HTML aliases; keep query strings and avoid arbitrary redirects.
+    var path = context.Request.Path.Value ?? "";
+    if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
+        new[] { "/index.html", "/servicios/index.html", "/blog/index.html", "/galeria/index.html", "/contacto/index.html", "/privacidad/index.html" }.Contains(path, StringComparer.OrdinalIgnoreCase))
+    {
+        context.Response.Redirect(path[..^10] + context.Request.QueryString.Value, permanent: true);
+        return;
+    }
+    await next();
+});
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
@@ -113,7 +135,6 @@ foreach (var route in new[] { "/", "/servicios/", "/blog/", "/galeria/", "/conta
     });
 }
 MediaEndpoints.Map(app);
-app.MapMethods("/index.html", ["GET", "HEAD"], () => Results.Redirect("/", permanent: true));
 app.MapFallback(async context =>
 {
     context.Response.StatusCode = 404;

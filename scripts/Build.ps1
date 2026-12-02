@@ -42,6 +42,7 @@ try {
             Set-Content -LiteralPath (Join-Path $publish 'media-public.json') -Encoding utf8NoBOM
         if (Test-Path (Join-Path $publish 'wwwroot/media')) { throw 'Unexpected local media in Blob build.' }
     }
+    Copy-Item -LiteralPath (Join-Path $root 'src/Murus.Web/src/privacy-notice.json') -Destination (Join-Path $publish 'privacy-notice.json')
     node scripts/smoke-published.mjs $publish
     if ($LASTEXITCODE -ne 0) { throw 'Published ASP.NET Core smoke failed; package blocked.' }
     if (!$PreviewWithoutMedia) {

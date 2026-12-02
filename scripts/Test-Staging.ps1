@@ -40,8 +40,17 @@ foreach($route in @('/sitemap.xml','/robots.txt','/llms.txt')){$null=Check $rout
 $null=Check '/qa-route-not-found/' 404
 $config=Invoke-RestMethod "$origin/api/config" -TimeoutSec 60
 if($config.leadCaptureEnabled){throw 'Staging must not accept public leads.'}
-$manifest=Get-Content -LiteralPath (Join-Path $root 'artifacts/source/optimized-manifest.json') -Raw | ConvertFrom-Json
-$sample=$manifest.publicFiles | Where-Object {$_ -like '*.webp'} | Select-Object -First 1
+$manifestPath=Join-Path $root 'artifacts/source/optimized-manifest.json'
+$sample=$null
+if(Test-Path -LiteralPath $manifestPath){
+    $manifest=Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    $sample=$manifest.publicFiles | Where-Object {$_ -like '*.webp'} | Select-Object -First 1
+}else{
+    # Read-only CI audit can use a declared image reference from the verified public page.
+    $home=Invoke-WebRequest "$origin/" -TimeoutSec 60
+    $found=[regex]::Match($home.Content,'/media/([a-z0-9][a-z0-9-]{0,110}-[a-f0-9]{16}\.webp)')
+    if($found.Success){$sample=$found.Groups[1].Value}
+}
 if(!$sample){throw 'Missing media sample.'}
 $image=Check "/media/$sample" 200 'HEAD'
 if("$($image.Headers['Content-Type'])" -notmatch 'image/webp'){throw 'Unexpected media content type.'}

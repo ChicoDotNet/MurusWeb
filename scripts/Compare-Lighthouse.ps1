@@ -18,6 +18,8 @@ try {
         if (!(Test-Path -LiteralPath $chrome)) { throw 'Playwright Chromium missing; run npx playwright install chromium.' }
         $env:CHROME_PATH=$chrome
     }
+    # Same headless flags as the successful local CI audit. Disable sandbox only on hosted Linux CI.
+    $chromeFlags=if($IsLinux -and $env:GITHUB_ACTIONS -eq 'true'){'--chrome-flags=--headless --no-sandbox'}else{'--chrome-flags=--headless'}
     $routes=if($Quick){@('/')}else{@('/','/servicios/','/blog/','/galeria/','/contacto/')}
     $reportFiles=[System.Collections.Generic.List[string]]::new()
     $failures=[System.Collections.Generic.List[object]]::new()
@@ -28,7 +30,7 @@ try {
                 $url=$site.Url.TrimEnd('/')+$route
                 $file=Join-Path $out "$($site.Name)-$name-$mode.json"
                 if(Test-Path $file){Remove-Item -LiteralPath $file}
-                $arguments=@('exec','--','lighthouse',$url,'--output=json',"--output-path=$file",'--chrome-flags=--headless','--quiet')
+                $arguments=@('exec','--','lighthouse',$url,'--output=json',"--output-path=$file",$chromeFlags,'--quiet')
                 if($mode -eq 'desktop'){$arguments+='--preset=desktop'}
                 Write-Host "Lighthouse: $($site.Name) $route $mode"
                 try{

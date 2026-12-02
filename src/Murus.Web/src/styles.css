@@ -47,7 +47,7 @@
 .carousel-controls{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin-top:.75rem;font-size:.875rem}
 .carousel-controls button{width:44px;height:44px;background:#333;color:#eee;border:1px solid #666;cursor:pointer;font-size:1.75rem;line-height:1}
 .carousel-controls button:hover{background:#484848}
-html:not(.js) .carousel-controls{display:none}
+html:not(.js) .carousel-controls{visibility:hidden}
 .home-panel{width:100%;height:clamp(260px,54vw,780px);overflow:hidden;background:#292929}
 .home-panel img{width:100%;height:100%;object-fit:cover}
 .team{display:flex;flex-direction:column;max-width:680px;margin:3rem auto;gap:2.5rem}
@@ -102,3 +102,16 @@ html:not(.js) .carousel-controls{display:none}
 
 /* Keep the SSR video link available before the player hydrates. */
 .video-play:disabled{cursor:wait;opacity:.8}.menu-toggle:disabled{cursor:wait}
+
+/* Stable SSR layout: a native disclosure does not expand while hydration is pending. */
+.mobile-nav{display:none}
+@media(max-width:767px){
+  .site-nav .desktop-links,html:not(.js) .site-nav .desktop-links{display:none}
+  .site-nav .mobile-nav{display:block;width:100%}
+  .site-nav .mobile-nav .menu-toggle,html:not(.js) .site-nav .mobile-nav .menu-toggle{display:flex;align-items:center;justify-content:center;gap:.3rem;list-style:none;line-height:1.4}
+  .mobile-nav summary::-webkit-details-marker{display:none}
+  .site-nav .mobile-nav>ul,html:not(.js) .site-nav .mobile-nav>ul{position:absolute;inset:100% 0 auto;z-index:1;background:#222;border-bottom:1px solid #444;max-height:65svh;overflow:auto;display:none;padding-inline:1rem}
+  .site-nav .mobile-nav[open]>ul,html:not(.js) .site-nav .mobile-nav[open]>ul{display:flex}
+  .mobile-nav summary:focus-visible{outline:3px solid #a8d8ff;outline-offset:-3px}
+}
+@media print{.mobile-nav{display:none!important}}

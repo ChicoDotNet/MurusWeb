@@ -38,7 +38,10 @@ try{
       const lhr=JSON.parse(await readFile(file,'utf8'));
       if(lhr.runtimeError){failures.push({route,device,error:lhr.runtimeError.message});continue;}
       const score=k=>Math.round((lhr.categories[k]?.score??0)*100);
-      rows.push({route,device,performance:score('performance'),accessibility:score('accessibility'),bestPractices:score('best-practices'),seo:score('seo'),lcpMs:lhr.audits['largest-contentful-paint']?.numericValue,cls:lhr.audits['cumulative-layout-shift']?.numericValue,failed:Object.values(lhr.audits).filter(a=>typeof a.score==='number'&&a.score<1&&a.scoreDisplayMode!=='informative').map(a=>({id:a.id,score:a.score,title:a.title}))});
+      const seoRefs=lhr.categories.seo.auditRefs.filter(r=>r.id!=='is-crawlable'&&r.weight>0&&typeof lhr.audits[r.id]?.score==='number');
+      const seoWeight=seoRefs.reduce((n,r)=>n+r.weight,0);
+      const seoWithoutCrawl=seoWeight?Math.round(100*seoRefs.reduce((n,r)=>n+r.weight*lhr.audits[r.id].score,0)/seoWeight):null;
+      rows.push({route,device,seoWithoutCrawl,crawlBlocked:lhr.audits['is-crawlable']?.score===0,performance:score('performance'),accessibility:score('accessibility'),bestPractices:score('best-practices'),seo:score('seo'),lcpMs:lhr.audits['largest-contentful-paint']?.numericValue,cls:lhr.audits['cumulative-layout-shift']?.numericValue,failed:Object.values(lhr.audits).filter(a=>typeof a.score==='number'&&a.score<1&&a.scoreDisplayMode!=='informative').map(a=>({id:a.id,score:a.score,title:a.title}))});
     }
   }
 }finally{

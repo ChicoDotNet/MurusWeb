@@ -6,8 +6,13 @@ import assert from 'node:assert/strict';
 const dist='src/Murus.Web/dist';
 const routes=['/','/servicios/','/blog/','/galeria/','/contacto/','/privacidad/','/404/'];
 let galleryText='';
+const icon=await readFile(join(dist,'favicon.ico'));
+assert.equal(icon.readUInt16LE(2),1,'ICO image format');
+assert.equal(icon.readUInt16LE(4),1,'ICO image count');
 for(const route of routes){
   const html=await readFile(join(dist,route==='/404/'?'404.html':route.slice(1)+'index.html'),'utf8');
+  assert.match(html,/<link rel="icon" href="\/favicon\.ico"/);
+  assert.match(html,/<link rel="preload" href="\/assets\/libre-franklin-latin-wght-normal-/);
   const file=html.match(/name="murus-render-data" content="\/assets\/(content-[a-f0-9]{24}\.json)"/)?.[1];
   assert.ok(file,'Missing hydration data: '+route);
   const data=await readFile(join(dist,'assets',file),'utf8');

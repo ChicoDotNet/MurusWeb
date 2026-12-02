@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 const root=fileURLToPath(new URL('../src/Murus.Web/',import.meta.url));
 const dist=path.join(root,'dist');
@@ -9,6 +10,21 @@ const template=await readFile(path.join(dist,'index.html'),'utf8');
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const origin='https://murus-studio.com';
 await mkdir(path.join(dist,'assets'),{recursive:true});
+// Derive a small favicon from the approved existing wordmark, without adding a Blob.
+const logoAsset=sourceMedia(logoReference);
+if(logoAsset?.local&&/^\/media\/[a-z0-9-]+\.(webp|png|jpe?g)$/i.test(logoAsset.local)){
+  const icon=await sharp(path.join(dist,logoAsset.local.slice(1))).resize(48,48,{fit:'contain',background:'#222'}).png().toBuffer();
+  const header=Buffer.alloc(22);
+  header.writeUInt16LE(1,2);header.writeUInt16LE(1,4);
+  header[6]=48;header[7]=48;
+  header.writeUInt16LE(1,10);header.writeUInt16LE(32,12);
+  header.writeUInt32LE(icon.length,14);header.writeUInt32LE(22,18);
+  await writeFile(path.join(dist,'favicon.ico'),Buffer.concat([header,icon]));
+}
+const fonts=(await readdir(path.join(dist,'assets'))).filter(f=>/^libre-franklin-latin-wght-normal-.*\.woff2$/.test(f));
+const fontPreload=fonts.map(f=>'<link rel="preload" href="/assets/'+escape(f)+'" as="font" type="font/woff2" crossorigin>').join('');
+const iconLink=logoAsset?.local?'<link rel="icon" href="/favicon.ico" sizes="48x48">':'';
+
 for(const route of [...routes,'/404/']){
   const meta=pageMeta(route);
   const cover=sourceMedia(coverReferences[route]??coverReferences['/']);
@@ -24,7 +40,7 @@ for(const route of [...routes,'/404/']){
   const contentFile='content-'+createHash('sha256').update(data).digest('hex').slice(0,24)+'.json';
   await writeFile(path.join(dist,'assets',contentFile),data);
   const routeData='<meta name="murus-render-data" content="/assets/'+contentFile+'">';
-  const html=template.replace('<title>Murus Studio</title>','<title>'+escape(meta.title)+'</title>').replace('<!--head-->',()=>head+social+routeData).replace('<!--app-->',()=>render(route));
+  const html=template.replace('<title>Murus Studio</title>','<title>'+escape(meta.title)+'</title>').replace('<!--head-->',()=>fontPreload+iconLink+head+social+routeData).replace('<!--app-->',()=>render(route));
   if(route==='/404/'){await writeFile(path.join(dist,'404.html'),html);continue;}
   const folder=path.join(dist,route.replace(/^\//,''));
   await mkdir(folder,{recursive:true});await writeFile(path.join(folder,'index.html'),html);

@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/staging-baseline.yml'
       - 'scripts/Audit-PublicBaseline.ps1'
+      - 'scripts/Compare-Lighthouse.ps1'
   workflow_dispatch:
 permissions:
   contents: read

@@ -28,3 +28,5 @@ Turno 9: usuario confirmó QA turno8, no se recibieron resultados Lighthouse ni 
 Turno10: log del usuario acredita 37/38 pruebas, fallo video y CS8602. Se corrige probable carrera SSR/hidratación con controles deshabilitados hasta montaje, prueba de demora y guard nullable. CI previo falla checkout; ver CI.md. No afirmar aprobación nueva hasta ejecución.
 
 Turno12: CI frontend/backend verdes, OIDC y restore reales aprobados; fallo de infraestructura Playwright/Ubuntu 26.04. Fijado runner 24.04. Baseline público paralelo separado del candidato; resultados vinculados al release desplegado. Esperar resultados reales antes de ajustar puntajes.
+
+Turno13: 39/39 pruebas y 10 mediciones locales, ver QA-TURNO13.md. Corregidos favicon 404, menú móvil SSR con CLS y nombre accesible del video. Nuevo test estabilidad durante hidratación. Revisar resultados del nuevo run antes de publicar.

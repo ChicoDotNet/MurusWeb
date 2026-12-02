@@ -54,6 +54,14 @@ try{
     assert.equal(redirect.status,301,alias);
     assert.equal(redirect.headers.get('location'),alias+'/?qa=1',alias);
   }
+  // Full media builds have a generated favicon. Fixture-only builds may omit it.
+  const home=await request('/');
+  if((await home.text()).includes('href="/favicon.ico"')){
+    const icon=await request('/favicon.ico');
+    assert.equal(icon.status,200,'favicon');
+    assert.match(icon.headers.get('content-type')??'',/image\/(?:x-icon|vnd\.microsoft\.icon)/i);
+    await icon.arrayBuffer();
+  }
   const config=await request('/api/config');
   assert.equal(config.status,200);
   assert.equal((await config.json()).leadCaptureEnabled,false);

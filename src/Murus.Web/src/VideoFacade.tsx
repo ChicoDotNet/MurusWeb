@@ -17,7 +17,7 @@ export function VideoFacade({url,poster,title='Recorrido virtual de Murus Studio
     <div className="video-facade">
       {active?<iframe title={title} src={'https://www.youtube-nocookie.com/embed/'+id+'?rel=0&autoplay=1&playsinline=1'} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<>
         {poster&&<ResponsiveImage block={{...poster,alt:''}} sizes="(max-width: 767px) 100vw, 944px" decorative/>}
-        <button className="video-play" type="button" disabled={!ready} aria-label={'Reproducir '+title} onClick={()=>setActive(true)}><span aria-hidden="true">▶</span><span>Reproducir video</span></button>
+        <button className="video-play" type="button" disabled={!ready} aria-label={'Reproducir video: '+title} onClick={()=>setActive(true)}><span aria-hidden="true">▶</span><span>Reproducir video</span></button>
       </>}
     </div>
     <p className="video-caption">Al reproducir se establece una conexión con YouTube. <a href={watch} target="_blank" rel="noopener noreferrer">Ver en YouTube (nueva pestaña)</a></p>

@@ -5,15 +5,18 @@ import { coverReferences, logoReference, videoPosterReferences, walkthroughUrl }
 import { ResponsiveImage } from './ResponsiveImage';
 import { Services, About, Contact } from './ContentSections';
 import { nav, normalizePath, pageMeta, sourcePage, sourceMedia } from './site';
-import { useEffect,useState } from 'react';
 
+// Native disclosure is functional even before hydration or if JavaScript is disabled.
 function Navigation({home,path}:{home:boolean;path:string}){
-  const [open,setOpen]=useState(false);
-  const [ready,setReady]=useState(false);
-  useEffect(()=>setReady(true),[]);
+  function links(mobile=false){
+    return nav.map(n=><li key={n.id}><a href={home?'#'+n.id:n.route} onClick={mobile?e=>e.currentTarget.closest('details')?.removeAttribute('open'):undefined} aria-current={!home&&n.route===path?'page':undefined}>{n.label}</a></li>);
+  }
   return <nav className="site-nav" aria-label="Principal"><div className="nav-inner">
-    <button type="button" className="menu-toggle" disabled={!ready} aria-expanded={open} aria-controls="top-menu" onClick={()=>setOpen(!open)}>☰ Menú</button>
-    <ul id="top-menu" className={open?'is-open':''}>{nav.map(n=><li key={n.id}><a href={home?'#'+n.id:n.route} onClick={()=>setOpen(false)} aria-current={!home&&n.route===path?'page':undefined}>{n.label}</a></li>)}</ul>
+    <ul className="desktop-links">{links()}</ul>
+    <details className="mobile-nav" suppressHydrationWarning>
+      <summary className="menu-toggle"><span aria-hidden="true">☰ </span>Menú</summary>
+      <ul id="top-menu">{links(true)}</ul>
+    </details>
     {home&&<a href="#content" className="scroll-link" aria-label="Desplazarse al contenido">↓</a>}
   </div></nav>;
 }

@@ -20,6 +20,7 @@ try {
     }
     $routes=if($Quick){@('/')}else{@('/','/servicios/','/blog/','/galeria/','/contacto/')}
     $reportFiles=[System.Collections.Generic.List[string]]::new()
+    $failures=[System.Collections.Generic.List[object]]::new()
     foreach ($route in $routes) {
         $name=if($route -eq '/'){'home'}else{$route.Trim('/')}
         foreach ($mode in @('mobile','desktop')) {
@@ -30,12 +31,24 @@ try {
                 $arguments=@('exec','--','lighthouse',$url,'--output=json',"--output-path=$file",'--chrome-flags=--headless','--quiet')
                 if($mode -eq 'desktop'){$arguments+='--preset=desktop'}
                 Write-Host "Lighthouse: $($site.Name) $route $mode"
-                & npm @arguments
-                $reportFiles.Add($file)
+                try{
+                    & npm @arguments
+                    if(!(Test-Path -LiteralPath $file)){throw 'Lighthouse did not create report.'}
+                    $reportFiles.Add($file)
+                }catch{
+                    $failures.Add([pscustomobject]@{url=$url;device=$mode;error=$_.Exception.Message})
+                    Write-Warning "Audit failed: $url $mode"
+                }
             }
         }
     }
-    & node scripts/summarize-lighthouse.mjs $out @($reportFiles.ToArray())
+    ConvertTo-Json -InputObject @($failures.ToArray()) -Depth 4 |
+        Set-Content -LiteralPath (Join-Path $out 'failures.json') -Encoding utf8
+    if($reportFiles.Count -gt 0){
+        $reports=$reportFiles.ToArray()
+        & node scripts/summarize-lighthouse.mjs $out @reports
+    }
+    if($failures.Count -gt 0){throw "$($failures.Count) Lighthouse audits failed; partial evidence retained."}
 } finally {
     $env:CHROME_PATH=$oldChrome
     Pop-Location

@@ -21,6 +21,8 @@ try{
         $evidence=Join-Path $root "artifacts/$folder"
         if(Test-Path $evidence){Copy-Item -LiteralPath $evidence -Destination $temp -Recurse}
     }
+    $staging=Join-Path $root 'artifacts/staging-smoke.json'
+    if(Test-Path $staging){Copy-Item -LiteralPath $staging -Destination $temp}
     $lock=Join-Path $root 'package-lock.json'
     if(Test-Path $lock){Copy-Item -LiteralPath $lock -Destination $temp}
     # Inspect public-page data before sharing; never include Azure credentials or contact submissions.

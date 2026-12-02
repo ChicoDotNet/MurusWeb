@@ -20,6 +20,13 @@ function Step([string]$Name,[scriptblock]$Action){
 }
 Push-Location $root
 try {
+    # Delete only stale output of this preparation, not source captures or media.
+    foreach($name in @('powershell-syntax','frontend-unit','dotnet-test','publish-and-smoke','browser-e2e','package','summary')){
+        foreach($ext in @('.txt','.json')){
+            $old=Join-Path $logs "$name$ext"
+            if(Test-Path $old){Remove-Item -LiteralPath $old -Force}
+        }
+    }
     Step 'powershell-syntax' { & (Join-Path $PSScriptRoot 'Test-Scripts.ps1') }
     Step 'frontend-unit' { npm test }
     Step 'dotnet-test' { dotnet test tests/Murus.UnitTests/Murus.UnitTests.csproj -c Release }

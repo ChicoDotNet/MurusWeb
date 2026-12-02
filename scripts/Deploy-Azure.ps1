@@ -31,6 +31,9 @@ try{
     foreach($entry in @('Murus.Api.dll','wwwroot/index.html','wwwroot/galeria/index.html','wwwroot/404.html','build-verification.json')){
         if(!$archive.GetEntry($entry)){throw "Missing package entry: $entry"}
     }
+    $receiptReader=[IO.StreamReader]::new($archive.GetEntry('build-verification.json').Open())
+    try{$expectedRelease=($receiptReader.ReadToEnd() | ConvertFrom-Json).commit}finally{$receiptReader.Dispose()}
+    if(!$expectedRelease){throw 'Missing release identity.'}
     $blobMode=$null -ne $archive.GetEntry('media-public.json')
     $sample=$null
     if($blobMode){
@@ -52,11 +55,19 @@ if($blobMode){
 if((Invoke-WebRequest 'https://lce-glt.azurewebsites.net/health' -TimeoutSec 20).StatusCode -ne 200){throw 'LCE preflight health failed.'}
 if(!$Apply){Write-Host 'READ ONLY. Package and staging target verified.';return}
 $mode=("$blobMode").ToLowerInvariant()
-Invoke-AzChecked @('webapp','config','appsettings','set','-g',$rg,'-n',$WebApp,'--settings',"Media__UseBlobStorage=$mode",'-o','none')
-Invoke-AzChecked @('webapp','deploy','-g',$rg,'-n',$WebApp,'--src-path',$zip,'--type','zip','-o','none')
+$currentMode=$settings | Where-Object name -eq 'Media__UseBlobStorage' | Select-Object -First 1
+if(!$currentMode -or $currentMode.value -ne $mode){throw 'Blob mode does not match package; configure staging before deployment.'}
+Invoke-AzChecked @('webapp','deploy','-g',$rg,'-n',$WebApp,'--src-path',$zip,'--type','zip','--restart','true','--track-status','false','--timeout','600000','-o','none')
 $origin="https://$($app.defaultHostName)"
-$health=Invoke-RestMethod "$origin/health" -TimeoutSec 30
-if($health.status -ne 'ok'){throw 'Staging health failed.'}
+$ready=$false
+for($attempt=0;$attempt -lt 12;$attempt++){
+    try{
+        $health=Invoke-RestMethod "$origin/health" -TimeoutSec 15
+        if($health.status -eq 'ok' -and $health.release -eq $expectedRelease){$ready=$true;break}
+    }catch{Write-Host "Waiting for the new release ($attempt)"}
+    Start-Sleep -Seconds 5
+}
+if(!$ready){throw 'Expected release did not become available; inspect startup logs before retrying.'}
 foreach($route in @('/','/servicios/','/blog/','/galeria/','/contacto/')){
     $response=Invoke-WebRequest "$origin$route" -TimeoutSec 30
     if($response.StatusCode -ne 200 -or "$($response.Headers['X-Robots-Tag'])" -notmatch 'noindex'){throw "Staging route gate failed: $route"}

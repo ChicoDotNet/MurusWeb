@@ -12,7 +12,7 @@ $commit = (& git -C $root rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $verification.commit -ne $commit -or !$verification.verifiedMedia) {
     throw 'Build receipt is stale or media is not verified.'
 }
-foreach ($required in @('Murus.Api.dll','wwwroot/index.html','wwwroot/galeria/index.html','wwwroot/404.html')) {
+foreach ($required in @('Murus.Api.dll','wwwroot/index.html','wwwroot/galeria/index.html','wwwroot/404.html','privacy-notice.json')) {
     if (!(Test-Path (Join-Path $publish $required))) { throw "Missing package entry: $required" }
 }
 if ($verification.blobMedia) {

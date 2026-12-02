@@ -20,3 +20,6 @@ El informe automático release-readiness.json no otorga autorización de producc
 
 ## Adenda turno 16 (I21–I24)
 Validar cinco paneles de Inicio en orden y altura de referencia, efecto fijo desktop y scroll mobile, direcciones fade lentas y carrusel de tres fotos con avance a 5s y pausa accesible; confirmar videos por revisión humana. No exigir movimiento a usuarios reduced-motion. Tests de handler con doble sintético no equivalen a persistencia real. No publicar definitivamente sin gate manual y noindex por host. 
+
+## Turno 17: candidato fijado
+`docs/staging-candidate.json` identifica release de staging aprobado por CI, no aprobación de producción. Tras desplegar el ZIP con hash exacto, reejecutar workflow Acceptance audit (read-only), que se bloquea si no corresponde el release. Comparar cinco páginas, animaciones y videos en móvil/escritorio; revisar informes Lighthouse brutos y misses; ejecutar probe Table y obtener aprobación del aviso antes de habilitar captura. No usar el éxito de este workflow como autorización DNS.

@@ -36,3 +36,5 @@ Turno14: resultados 40/40, CLS0, A/BP100, diagnóstico SEO100, P móvil96.4 desk
 Turno15: CI previo verde 1edbad5a2157. Inventario de movimiento independiente y 5 E2E de movimiento/diálogo añadidas; no declarar paridad ni métricas nuevas hasta ejecutar. Ver QA-TURNO15.md.
 
 Turno16: inventario observado 20/20, CI previo 45/45; calibración 5 paneles, 2s fade direccional, 3 slides y autoplay accesible. Ver QA-TURNO16.md. Nuevo gate y 3 pruebas pendientes de ejecución.
+
+Turno17: 53/53, gate multimedia 5 paneles, A/BP100, CLS0, diagnóstico SEO100. Ver QA-TURNO17.md; Acceptance audit del release fijado tras deploy. El estado verde no sustituye objetivos Lighthouse por página ni aprobación humana.

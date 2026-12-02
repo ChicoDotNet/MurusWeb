@@ -18,15 +18,15 @@ P pendiente; E en curso (implementación parcial o evidencia pendiente); V verif
 | I12 | Staging en Azure | V: release 466c53a68686 confirmado por usuario y /health |
 | I13 | Rendimiento multimedia | E: optimizaciones medidas previas; datos por ruta, compresión texto y gate de bundle; nuevas métricas pendientes |
 | I14 | SEO, HTML estático, datos estructurados, rastreo IA | E: prerender, sitemap, Organization, breadcrumbs, OG, llms.txt; falta auditoría |
-| I15 | QA acumulativo, accesibilidad y comparación | E: CI 40/40 aprobado 1edbad5a2157, métricas y regresión visual final pendientes |
+| I15 | QA acumulativo, accesibilidad y comparación | E: CI 53/53 aprobado 8a8f24f38e2a, métricas y regresión pública final pendientes |
 | I16 | Publicación DNS/HTTPS, rollback y entrega | E: runbook de aceptación y corte preparado, sin autorización ni ejecución |
 | I17 | Inventario automatizado de efectos y comportamientos originales | V: 20/20 estados públicos, run 46923057425 |
-| I18 | Parallax, portadas y transiciones | E: cinco paneles originales, geometría y fijación desktop calibradas; CI/aceptación pendientes |
-| I19 | Animaciones de contenido y microinteracciones | E: fade direccional 2s calibrado, preservando SSR y reduced motion; CI pendiente |
-| I20 | Galerías y reproductores | E: modal verificado 45/45; tres slides desktop y avance 5s con pausa, video exacto aún pendiente |
+| I18 | Parallax, portadas y transiciones | E: cinco paneles originales y gate de CI aprobados, aceptación visual pendiente |
+| I19 | Animaciones de contenido y microinteracciones | E: fade direccional 2s, CI aprobado; aceptación visual pendiente |
+| I20 | Galerías y reproductores | E: modal, 3 slides y avance 5s con pausa verificados en CI; video exacto pendiente |
 | I21 | Ajuste fino de composición desktop/móvil | E: calibración con inventario medido, QA pendiente |
-| I22 | Persistencia y formulario, aviso aprobado | E: handler real probado con doble (pruebas nuevas pendientes CI); probe CLI listo, aprobación y ejecución Azure pendientes |
-| I23 | Regresión completa y aceptación técnica | E: CI candidato, pruebas nuevas, auditoría pública tras deploy pendiente |
-| I24 | Aceptación humana y publicación definitiva | P |
+| I22 | Persistencia y formulario, aviso aprobado | E: 14 pruebas .NET aprobadas, probe CLI real y aviso pendientes |
+| I23 | Regresión completa y aceptación técnica | E: 53/53 aprobadas, auditoría pública exacta preparada |
+| I24 | Aceptación humana y publicación definitiva | E: candidato staging aprobado CI; pendiente aceptación humana, privacidad y autorización de corte |
 
 QA turno 4 ejecutado por usuario; ver QA-TURNO5.md. No declarar cumplimiento sin evidencia.

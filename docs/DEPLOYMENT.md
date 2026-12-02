@@ -62,3 +62,5 @@ Turno15: no publicar hasta verificar CI del candidato de movimiento. Mantener el
 Turno16: mantener staging y noindex/leads false hasta validar candidato calibrado. Prueba real de Table via az webapp ssh sigue pendiente, usar --verify-lead-storage con UUID sintético; no dar permisos escritura CI.
 
 I22: pruebas del handler productivo se ejecutan en CI sin acceso de escritura a Azure. No sustituir la prueba real del probe ni habilitar intake sólo por CI verde.
+
+Turno17: ZIP candidato de staging 8a8f24f38e2a, artifact 15634441980, SHA-256 en docs/staging-candidate.json. Desplegar sólo Murus y validar /health. Reejecutar Acceptance audit (read-only) después de deploy; no cambia Azure. Mantener WordPress, noindex y leads false. Ver QA-TURNO17.md.

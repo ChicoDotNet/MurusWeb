@@ -1,0 +1,15 @@
+{
+  "release": "8a8f24f38e2a9646b80da4ae19e3a9e2ab9faf3037d80c287f2dc18c2090841e",
+  "ciRun": 46930092638,
+  "packageArtifact": 15634441980,
+  "qaArtifact": 15634277091,
+  "package": "murus-preview-8a8f24f38e2a.zip",
+  "sha256": "6c5779828cde4695524843504d5eb82d5bb57808c41e853e4fbebf987f97edcc",
+  "scope": "staging visual and functional acceptance; not production approval",
+  "approvedTests": {
+    "javascript": 8,
+    "dotnet": 14,
+    "playwright": 31
+  },
+  "productionApproved": false
+}

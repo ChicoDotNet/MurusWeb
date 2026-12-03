@@ -1,0 +1,249 @@
+name: CI
+on:
+  push:
+    branches: [dev, 'features/**', main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      staging_release:
+        description: Optional exact deployed SHA for read-only staging audit
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact event commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "::error::Invalid event commit"; exit 1 ;;
+          esac
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "::error::Unsupported commit length"; exit 1 ;;
+          esac
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          actual=$(git rev-parse HEAD)
+          test "$actual" = "$GITHUB_SHA" || { echo "::error::Exact event commit unavailable"; exit 1; }
+          git rev-parse --show-object-format
+          echo "Verified $actual"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: checkout
+        run: node scripts/ci-checkout.mjs
+      - run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - run: pwsh -NoProfile -File scripts/Test-Scripts.ps1
+      - run: npm test
+      - run: npm run check
+      - name: Verify checkout identity
+        if: always() && steps.checkout.outputs.match != 'true'
+        run: exit 1
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact event commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "::error::Invalid event commit"; exit 1 ;;
+          esac
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "::error::Unsupported commit length"; exit 1 ;;
+          esac
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          actual=$(git rev-parse HEAD)
+          test "$actual" = "$GITHUB_SHA" || { echo "::error::Exact event commit unavailable"; exit 1; }
+          git rev-parse --show-object-format
+          echo "Verified $actual"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: checkout
+        run: node scripts/ci-checkout.mjs
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/Murus.UnitTests/Murus.UnitTests.csproj -c Release
+      - run: dotnet build src/Murus.Api/Murus.Api.csproj -c Release -warnaserror
+      - name: Verify checkout identity
+        if: always() && steps.checkout.outputs.match != 'true'
+        run: exit 1
+  integration:
+    # No Azure access on PRs, forks or other branches.
+    if: github.repository == 'ChicoDotNet/MurusWeb' && github.ref == 'refs/heads/features/migration/dev' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout exact event commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "::error::Invalid event commit"; exit 1 ;;
+          esac
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "::error::Unsupported commit length"; exit 1 ;;
+          esac
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          actual=$(git rev-parse HEAD)
+          test "$actual" = "$GITHUB_SHA" || { echo "::error::Exact event commit unavailable"; exit 1; }
+          git rev-parse --show-object-format
+          echo "Verified $actual"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: checkout
+        run: node scripts/ci-checkout.mjs
+      - name: Check immutable input configuration
+        env:
+          INPUT_HASH: ${{ vars.MURUS_CI_INPUT_SHA256 }}
+          CLIENT_ID: ${{ vars.MURUS_CI_CLIENT_ID }}
+          TENANT_ID: ${{ vars.MURUS_CI_TENANT_ID }}
+        run: |
+          [[ "$INPUT_HASH" =~ ^[a-f0-9]{64}$ ]] && [[ -n "$CLIENT_ID" && -n "$TENANT_ID" ]] || { echo "::error::One-time Azure CI bootstrap required (docs/CI.md)."; exit 1; }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.MURUS_CI_CLIENT_ID }}
+          tenant-id: ${{ vars.MURUS_CI_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Restore hash-pinned metadata and public derivatives from private Blob
+        env:
+          INPUT_HASH: ${{ vars.MURUS_CI_INPUT_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/murus-input" "$RUNNER_TEMP/murus-media"
+          az storage blob download --account-name lcemuruscommonst --container-name murus-assets --name "ci/input-$INPUT_HASH.zip" --file "$RUNNER_TEMP/murus-ci-input.zip" --auth-mode login --only-show-errors -o none
+          echo "$INPUT_HASH  $RUNNER_TEMP/murus-ci-input.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/murus-ci-input.zip" -d "$RUNNER_TEMP/murus-input"
+          node scripts/restore-ci-input.mjs "$RUNNER_TEMP/murus-input"
+          az storage blob download-batch --account-name lcemuruscommonst --source murus-assets --destination "$RUNNER_TEMP/murus-media" --pattern 'public/*' --auth-mode login --no-progress --only-show-errors -o none
+          mkdir -p src/Murus.Web/public
+          mv "$RUNNER_TEMP/murus-media/public" src/Murus.Web/public/media
+          az logout
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Verify downloaded media before build
+        run: npm run assets:check
+      - name: Full accumulated QA and published executable smoke
+        run: pwsh -NoProfile -File scripts/Prepare-Release.ps1
+      - name: Lighthouse on local candidate (not a production score)
+        run: node scripts/audit-local-candidate.mjs
+      - name: Verify checkout identity before accepting package
+        if: always() && steps.checkout.outputs.match != 'true'
+        run: exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/qa-logs/
+            artifacts/lighthouse-local/
+            test-results/
+            artifacts/candidate/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.checkout.outputs.match == 'true' && vars.MURUS_CI_PUBLISH_ARTIFACT == 'true'
+        with:
+          name: murus-preview-${{ steps.checkout.outputs.actual }}
+          path: |
+            artifacts/murus-preview-*.zip
+            artifacts/murus-preview-*.sha256
+          if-no-files-found: error
+          retention-days: 7
+  staging-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.staging_release != '' && github.repository == 'ChicoDotNet/MurusWeb' && github.ref == 'refs/heads/features/migration/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact event commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "::error::Invalid event commit"; exit 1 ;;
+          esac
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "::error::Unsupported commit length"; exit 1 ;;
+          esac
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          actual=$(git rev-parse HEAD)
+          test "$actual" = "$GITHUB_SHA" || { echo "::error::Exact event commit unavailable"; exit 1; }
+          git rev-parse --show-object-format
+          echo "Verified $actual"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - run: npx playwright install --with-deps chromium
+      - name: Verify exact deployed release and audit public sites
+        shell: pwsh
+        env:
+          STAGING_RELEASE: ${{ inputs.staging_release }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          if($env:STAGING_RELEASE -cnotmatch '^(?:[0-9a-f]{40}|[0-9a-f]{64})$'){throw 'Invalid expected deployed release.'}
+          & ./scripts/Test-Staging.ps1 -ExpectedRelease $env:STAGING_RELEASE
+          $failed=$false
+          try { node scripts/Compare-Deployed.mjs } catch { $failed=$true; Write-Warning $_ }
+          try { & ./scripts/Compare-Lighthouse.ps1 } catch { $failed=$true; Write-Warning $_ }
+          & ./scripts/Test-Staging.ps1 -ExpectedRelease $env:STAGING_RELEASE
+          if($failed){throw 'One or more audit stages failed; partial reports retained.'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-audit-${{ github.run_id }}
+          path: |
+            artifacts/staging-smoke.json
+            artifacts/deployed-comparison/
+            artifacts/lighthouse/
+          if-no-files-found: ignore
+          retention-days: 7

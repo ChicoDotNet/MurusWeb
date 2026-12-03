@@ -1,0 +1,69 @@
+name: Acceptance audit (read-only)
+on:
+  push:
+    branches: ['features/migration/dev']
+    paths:
+      - '.github/workflows/acceptance-audit.yml'
+      - 'scripts/Audit-Acceptance.ps1'
+      - 'docs/staging-candidate.json'
+permissions:
+  contents: read
+concurrency:
+  group: murus-acceptance-audit
+  cancel-in-progress: true
+jobs:
+  audit:
+    if: github.repository == 'ChicoDotNet/MurusWeb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact event commit (SHA-1 or SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "::error::Invalid event commit"; exit 1 ;;
+          esac
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "::error::Unsupported commit length"; exit 1 ;;
+          esac
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          git checkout --detach FETCH_HEAD
+          actual=$(git rev-parse HEAD)
+          test "$actual" = "$GITHUB_SHA" || { echo "::error::Exact event commit unavailable"; exit 1; }
+          git rev-parse --show-object-format
+          echo "Verified $actual"
+      - name: Require accepted candidate deployed
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $candidate=Get-Content docs/staging-candidate.json -Raw | ConvertFrom-Json
+          $health=Invoke-RestMethod 'https://murus-studio.azurewebsites.net/health' -TimeoutSec 60
+          if($health.status -ne 'ok' -or $health.release -ne $candidate.release){
+            throw "Acceptance blocked until exact candidate is deployed. Expected $($candidate.release); observed $($health.release). Rerun this job after staging deployment."
+          }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - run: npx playwright install --with-deps chromium
+      - name: Audit exact deployed candidate
+        run: pwsh -NoProfile -File scripts/Audit-Acceptance.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/acceptance-audit.json
+            artifacts/staging-smoke.json
+            artifacts/deployed-comparison/
+            artifacts/lighthouse/
+            artifacts/motion-reference/
+          if-no-files-found: ignore
+          retention-days: 7

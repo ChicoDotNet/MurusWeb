@@ -1,0 +1,41 @@
+import {test,expect} from '@playwright/test';
+test('home contains five captured panels in original order and full desktop height',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const panels=page.locator('.home-panel');
+  await expect(panels).toHaveCount(5);
+  expect(await panels.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-panel')))).toEqual(['/','/servicios/','/blog/','/galeria/','/contacto/']);
+  await expect(panels.first().locator('img')).toHaveAttribute('src',/para-insta-4-1-/);
+  await expect(panels.nth(1).locator('img')).toHaveAttribute('src',/g-house-/);
+  expect(Math.abs((await panels.first().boundingBox())!.height-900)).toBeLessThan(2);
+});
+test('gallery rotates only when visible and can be paused',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/galeria/');
+  const carousel=page.getByRole('group',{name:/Imágenes: Concurso GILSA/}).first();
+  const track=carousel.locator('.carousel-track');
+  const pause=carousel.getByRole('button',{name:'Pausar rotación automática'});
+  await carousel.scrollIntoViewIfNeeded();
+  await expect(pause).toBeEnabled();
+  const sizes=await track.evaluate(el=>({width:el.clientWidth,slide:el.querySelector('figure')!.getBoundingClientRect().width}));
+  expect(sizes.slide/sizes.width).toBeGreaterThan(.29);
+  expect(sizes.slide/sizes.width).toBeLessThan(.35);
+  await page.mouse.move(0,0);
+  await expect.poll(()=>track.evaluate(el=>el.scrollLeft),{timeout:8500}).toBeGreaterThan(10);
+  await pause.click();
+  await expect(carousel.getByRole('button',{name:'Reanudar rotación automática'})).toBeVisible();
+  await page.waitForTimeout(600);
+  const stopped=await track.evaluate(el=>el.scrollLeft);
+  await page.mouse.move(0,0);
+  await page.waitForTimeout(5200);
+  expect(Math.abs(await track.evaluate(el=>el.scrollLeft)-stopped)).toBeLessThan(3);
+});
+test('reduced motion disables carousel rotation',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/galeria/');
+  const carousel=page.getByRole('group',{name:/Imágenes: Concurso GILSA/}).first();
+  await expect(carousel.getByRole('button',{name:'Pausar rotación automática'})).toBeDisabled();
+  await expect(carousel.getByRole('button',{name:'Imagen siguiente'})).toBeEnabled();
+});

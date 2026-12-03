@@ -1,0 +1,36 @@
+{
+  "name": "murus-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --config src/Murus.Web/vite.config.ts",
+    "check": "tsc --noEmit -p src/Murus.Web/tsconfig.json",
+    "test": "node --test scripts/tests/*.test.mjs",
+    "build": "npm run check && vite build --config src/Murus.Web/vite.config.ts && vite build --config src/Murus.Web/vite.config.ts --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "capture": "node scripts/capture-source.mjs",
+    "e2e": "playwright test",
+    "preview": "vite preview --config src/Murus.Web/vite.config.ts --host 127.0.0.1",
+    "assets:seo": "node scripts/optimize-assets.mjs",
+    "assets:check": "node scripts/verify-assets.mjs"
+  },
+  "dependencies": {
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "@fontsource-variable/libre-franklin": "5.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.10",
+    "@types/react-dom": "19.1.7",
+    "@types/node": "22.15.3",
+    "@vitejs/plugin-react": "4.7.0",
+    "@playwright/test": "1.56.1",
+    "playwright": "1.56.1",
+    "vite": "6.4.1",
+    "typescript": "5.9.3",
+    "lighthouse": "12.8.2",
+    "sharp": "0.34.5"
+  }
+}

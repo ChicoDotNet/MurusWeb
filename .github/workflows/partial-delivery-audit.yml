@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/partial-delivery-audit.yml'
       - 'scripts/Audit-PartialDelivery.ps1'
+      - 'src/Murus.Core/PrivacyApproval.cs'
 permissions:
   contents: read
 concurrency:

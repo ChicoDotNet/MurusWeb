@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Murus.Core;
 
@@ -43,10 +44,14 @@ public static class PrivacyApproval
     public static bool HasResponsible(string? name) =>
         !string.IsNullOrWhiteSpace(name) && name.Trim().Length is >= 4 and <= 240 &&
         !name.Any(char.IsControl) && !name.Contains("por confirmar", StringComparison.OrdinalIgnoreCase) &&
-        !name.Contains("pendiente", StringComparison.OrdinalIgnoreCase) &&
+        !HasPendingMarker(name) &&
         !string.Equals(name.Trim(), "Murus Studio", StringComparison.OrdinalIgnoreCase) &&
         !string.Equals(name.Trim(), "Murus", StringComparison.OrdinalIgnoreCase);
 
+    // Match complete placeholder words, not valid text such as "independientes".
+    private static bool HasPendingMarker(string value) =>
+        Regex.IsMatch(value, @"\bpendientes?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     private static bool Complete(string? value) => !string.IsNullOrWhiteSpace(value) &&
-        !value.Contains("PENDIENTE", StringComparison.OrdinalIgnoreCase);
+        !HasPendingMarker(value);
 }

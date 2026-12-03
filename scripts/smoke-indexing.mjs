@@ -41,7 +41,9 @@ for(const allowed of [false,true]){
       const azure=await request(route);
       assert.equal(azure.status,200);
       assert.equal(/noindex/i.test(azure.headers.get('x-robots-tag')??''),!allowed,route);
-      assert.match(await azure.text(),/<link rel="canonical" href="https:\/\/murus-studio\.com\//);
+      const azureHtml=await azure.text();
+      assert.match(azureHtml,/<link rel="canonical" href="https:\/\/murus-studio\.com\//);
+      assert.doesNotMatch(azureHtml,/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i,'Public route must not contain static noindex: '+route);
       const official=await request(route,'murus-studio.com');
       assert.equal(official.headers.get('x-robots-tag'),null);
       await official.text();
@@ -53,12 +55,14 @@ for(const allowed of [false,true]){
     assert.match(privacy.headers.get('x-robots-tag')??'',/noindex/);
     const html=await privacy.text();
     if(allowed){
-      assert.match(html,/Entidad QA &amp; Asociados/);
-      assert.match(html,/Aviso de privacidad integral vigente/);
+      assert.ok(/Entidad QA &amp; Asociados/.test(html),'Legal identity must be HTML-encoded');
+      assert.ok(/Aviso de privacidad integral vigente/.test(html),'Approved notice did not become current');
     }else assert.match(html,/Identidad jurídica por confirmar/);
     const config=await request('/api/config');
     assert.match(config.headers.get('x-robots-tag')??'',/noindex/);
-    assert.equal((await config.json()).leadCaptureEnabled,allowed);
+    const body=await config.json();
+    assert.equal(body.leadCaptureEnabled,allowed,'Lead capture gate must match expected approval');
+    assert.equal(body.privacyNoticeVersion,allowed?'2026-12-02-v1':'');
     const missing=await request('/qa-not-found/');
     assert.equal(missing.status,404);
     assert.match(missing.headers.get('x-robots-tag')??'',/noindex/);

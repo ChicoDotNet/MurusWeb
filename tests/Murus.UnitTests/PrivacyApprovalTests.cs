@@ -43,4 +43,33 @@ public sealed class PrivacyApprovalTests
     /// <summary>An explicit legal name passes the structural check; approval remains an operator decision.</summary>
     [Fact]
     public void AcceptsConfirmedResponsible() => Assert.True(PrivacyApproval.HasResponsible("Entidad QA & Asociados, S.A. de C.V."));
+    /// <summary>Legitimate Spanish words containing the former substring must not block approval.</summary>
+    [Theory]
+    [InlineData("No enviamos campañas comerciales independientes.")]
+    [InlineData("El responsable es una persona independiente.")]
+    public void AcceptsLegitimateNoticeText(string paragraph) =>
+        Assert.True(PrivacyApproval.Matches(Approved.Replace("Contenido aprobado de prueba", paragraph), "2026-12-v1"));
+
+    /// <summary>Whole-word placeholders are still rejected, including punctuation and plural forms.</summary>
+    [Theory]
+    [InlineData("PENDIENTE DE APROBACIÓN")]
+    [InlineData("[pendiente]")]
+    [InlineData("Datos pendientes.")]
+    public void RejectsPlaceholderWords(string paragraph) =>
+        Assert.False(PrivacyApproval.Matches(Approved.Replace("Contenido aprobado de prueba", paragraph), "2026-12-v1"));
+
+    /// <summary>Names containing legitimate words are not treated as placeholders.</summary>
+    [Fact]
+    public void AcceptsIndependentLegalName() =>
+        Assert.True(PrivacyApproval.HasResponsible("Arquitectos Independientes, S.C."));
+
+    /// <summary>The actual editorial notice must satisfy the same runtime approval gate.</summary>
+    [Fact]
+    public void PackagedNoticePassesStructuralApproval()
+    {
+        var json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "privacy-notice.json"));
+        Assert.True(PrivacyApproval.Matches(json, "2026-12-02-v1"));
+        Assert.False(PrivacyApproval.Matches(json, "wrong-version"));
+        Assert.False(PrivacyApproval.Matches(json.Replace("campañas comerciales independientes", "[PENDIENTE]"), "2026-12-02-v1"));
+    }
 }

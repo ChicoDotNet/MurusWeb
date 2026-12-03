@@ -7,3 +7,5 @@ Aviso integral 2026-12-02-v1, base textual preparada para aprobación de operado
 Nuevo smoke de políticas con host sintético, identidad QA y configuración doble, sin enviar formularios ni escribir datos. Test-Staging admite switches ExpectAzureIndexing, ExpectLeads. CI anterior 53/53; cambios turno18 pendientes ejecución. No acceso Azure de escritura en asistente; operador despliega ZIP aprobado y configura flags. Antes de activar captura ejecutar probe de Table con limpieza; si falta responsable o aprobación real, presentar UI de formulario deshabilitada y aviso para revisión, no recoger datos reales. No tocar DNS, LCE, permisos o WordPress.
 
 Segundo commit: smoke usa node:http para Host exacto (fetch lo sustituye en entorno local), limpieza segura, y workflow Partial delivery audit (read-only) exige SHA exacto y Azure rastreable antes de auditar; comprueba estado de leads sin publicar ni escribir y guarda comparación Lighthouse/visual. Se reejecuta tras deploy y configuración. CI nuevo pendiente.
+
+Turno19: ejecución 46949215616 intento 2 falló por falso positivo de PENDIENTE dentro de independientes. Ver QA-TURNO19.md; gate corregido, nuevo CI pendiente.
